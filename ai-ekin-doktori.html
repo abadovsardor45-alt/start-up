@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Ekin Doktori | AgroVision</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Scroll to top tugmasi */
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(26, 92, 54, 0.3);
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+        
+        .scroll-top-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(26, 92, 54, 0.4);
+            background: linear-gradient(135deg, var(--dark-color), var(--primary-color));
+        }
+        
+        .scroll-top-btn.show {
+            display: flex;
+            animation: fadeInUp 0.3s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* AI Status */
+        .ai-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background-color: rgba(76, 175, 80, 0.1);
+            border-radius: 25px;
+            font-size: 0.9rem;
+            color: #4caf50;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #4caf50;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* Page Content */
+        .page-subtitle {
+            color: var(--text-light);
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+        
+        /* Upload Section */
+        .ai-upload-section {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .upload-area {
+            width: 100%;
+            background-color: white;
+            border: 2px dashed var(--border-color);
+            border-radius: 15px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(26, 92, 54, 0.02);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--border-color);
+            margin-bottom: 20px;
+        }
+        
+        .upload-area h3 {
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+        
+        .upload-area p {
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+        
+        .upload-hint {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: var(--light-color);
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .upload-hint i {
+            color: #ff9800;
+            margin-right: 8px;
+        }
+        
+        .upload-preview {
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .preview-header h3 {
+            margin: 0;
+            color: var(--text-color);
+        }
+        
+        .preview-content {
+            margin-bottom: 20px;
+        }
+        
+        #previewImage, #previewVideo {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .file-info p {
+            margin: 5px 0;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        /* Recent Analysis Results */
+        .recent-analysis-results {
+            margin-top: 30px;
+            padding: 25px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .recent-analysis-results h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .results-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .result-item-card {
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+        
+        .result-item-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+            border-color: var(--primary-color);
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .result-title h4 {
+            margin: 0 0 5px 0;
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+        
+        .result-date {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        
+        .result-status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        
+        .result-status i {
+            margin-right: 5px;
+            font-size: 0.7rem;
+        }
+        
+        .result-status.good {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+            border: 1px solid rgba(76, 175, 80, 0.2);
+        }
+        
+        .result-status.warning {
+            background-color: rgba(255, 152, 0, 0.1);
+            color: #ff9800;
+            border: 1px solid rgba(255, 152, 0, 0.2);
+        }
+        
+        .result-status.bad {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+            border: 1px solid rgba(244, 67, 54, 0.2);
+        }
+        
+        .result-image {
+            width: 100%;
+            height: 150px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .result-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .result-details {
+            margin-bottom: 15px;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .detail-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+        
+        .detail-value {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .confidence {
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+        }
+        
+        .confidence.high {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+        }
+        
+        .confidence.medium {
+            background-color: rgba(255, 152, 0, 0.1);
+            color: #ff9800;
+        }
+        
+        .confidence.low {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+        }
+        
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .result-actions .btn {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+        }
+        
+        .result-actions .btn i {
+            margin-right: 5px;
+        }
+        
+        /* Delete tugmasi uchun uslub */
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            background-color: rgba(244, 67, 54, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+            opacity: 0.7;
+            transition: opacity 0.3s ease, transform 0.2s ease;
+            z-index: 2;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .result-item-card:hover .delete-btn {
+            opacity: 1;
+        }
+        
+        .delete-btn:hover {
+            background-color: #f44336;
+            transform: scale(1.1);
+        }
+        
+        /* Analysis History */
+        .ai-analysis-history {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        
+        .analysis-card {
+            background-color: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .analysis-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 20px;
+            background-color: var(--light-color);
+        }
+        
+        .analysis-title h4 {
+            margin: 0 0 5px 0;
+            color: var(--text-color);
+        }
+        
+        .analysis-date {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        
+        .analysis-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        
+        .analysis-status i {
+            margin-right: 5px;
+        }
+        
+        .analysis-status.good {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+        }
+        
+        .analysis-status.warning {
+            background-color: rgba(255, 152, 0, 0.1);
+            color: #ff9800;
+        }
+        
+        .analysis-status.bad {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+        }
+        
+        .analysis-image {
+            height: 200px;
+            overflow: hidden;
+        }
+        
+        .analysis-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .analysis-card:hover .analysis-image img {
+            transform: scale(1.05);
+        }
+        
+        .analysis-results {
+            padding: 20px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .result-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .result-value {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .analysis-actions {
+            padding: 0 20px 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .analysis-actions .btn {
+            flex: 1;
+            padding: 10px 15px;
+            font-size: 0.9rem;
+        }
+        
+        .analysis-actions .btn i {
+            margin-right: 5px;
+        }
+        
+        /* AI Info Cards */
+        .ai-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .info-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 20px;
+        }
+        
+        .info-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        
+        .info-content h4 {
+            margin: 0 0 10px 0;
+            color: var(--text-color);
+        }
+        
+        .info-content p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin: 0;
+        }
+        
+        /* Davolash modal uchun */
+        .treatment-options {
+            padding: 20px;
+        }
+        
+        .treatment-options h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .treatment-list {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .treatment-list li {
+            margin-bottom: 10px;
+            padding-left: 10px;
+        }
+        
+        /* Sidebar nav item hover effekti */
+        .nav-item {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .nav-item.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        /* Confirmation modal uchun style */
+        .confirmation-modal .modal-content {
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .confirmation-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+        
+        .confirmation-buttons .btn {
+            min-width: 100px;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            border: none;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .ai-analysis-history {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .scroll-top-btn {
+                bottom: 20px;
+                right: 20px;
+                width: 45px;
+                height: 45px;
+            }
+            
+            .recent-analysis-results {
+                padding: 15px;
+            }
+            
+            .result-item-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Scroll to top tugmasi -->
+    <button class="scroll-top-btn" id="scrollTopBtn">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+    
+    <!-- Tasdiqlash modal oynasi -->
+    <div class="modal confirmation-modal" id="confirmationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>O'chirishni tasdiqlash</h2>
+                <span class="close-modal" onclick="closeModal('confirmationModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p id="confirmationText">Bu tahlil natijasini o'chirishni xohlaysizmi?</p>
+                <div class="confirmation-buttons">
+                    <button class="btn btn-danger" id="confirmDeleteBtn">Ha, o'chirish</button>
+                    <button class="btn btn-secondary" onclick="closeModal('confirmationModal')">Bekor qilish</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div>
+                        <h1>Agro<span>Vision</span></h1>
+                        <p class="tagline">Aqlli Fermer</p>
+                    </div>
+                </div>
+                
+                <div class="farm-info">
+                    <div class="farm-name">Abror Farm</div>
+                    <div class="farm-location">Farg'ona viloyati</div>
+                    <div class="farm-progress">
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 65%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>Ekin holati</span>
+                            <span class="progress-percent">65%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-menu">
+                <div class="nav-item" data-page="dashboard.html">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-page="dalalarim.html">
+                    <i class="fas fa-tractor"></i>
+                    <span>Mening dalalarim</span>
+                </div>
+                <div class="nav-item" data-page="sensorlar.html">
+                    <i class="fas fa-microchip"></i>
+                    <span>Sensorlar</span>
+                    <span class="badge">5</span>
+                </div>
+                <div class="nav-item active" data-page="ai-ekin-doktori.html">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Ekin Doktori</span>
+                    <span class="badge">Yangi</span>
+                </div>
+                <div class="nav-item" data-page="ai-tavsiyalari.html">
+                    <i class="fas fa-brain"></i>
+                    <span>AI Tavsiyalari</span>
+                </div>
+                <div class="nav-item" data-page="ob-havo.html">
+                    <i class="fas fa-cloud-sun"></i>
+                    <span>Ob-havo</span>
+                </div>
+                <div class="nav-item" data-page="tahlillar.html">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Tahlillar</span>
+                </div>
+                <div class="nav-item" data-page="bozor-narxlari.html">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>Bozor narxlari</span>
+                </div>
+                <div class="nav-item" data-page="sug-orish.html">
+                    <i class="fas fa-tint"></i>
+                    <span>Aqlli Sug'orish</span>
+                </div>
+                <div class="nav-item" data-page="ogit-hisobi.html">
+                    <i class="fas fa-flask"></i>
+                    <span>O'g'it hisobi</span>
+                </div>
+                <div class="nav-item" data-page="sozlamalar.html">
+                    <i class="fas fa-cog"></i>
+                    <span>Sozlamalar</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Chiqish</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Asosiy kontent -->
+        <div class="main-content">
+            <div class="header">
+                <h1>AI Ekin Doktori</h1>
+                <div class="header-actions">
+                    <div class="user-info">
+                        <div class="avatar"></div>
+                        <div>
+                            <div class="user-name">Foydalanuvchi</div>
+                            <div class="user-phone">+998901234567</div>
+                        </div>
+                    </div>
+                    <div class="ai-status">
+                        <span class="status-indicator active"></span>
+                        <span>AI tizim faol</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">Ekinlarni tashxislash</h2>
+                    <p class="page-subtitle">Rasm yoki video yuklang, AI tizim ekinlaringizning holatini tahlil qiladi</p>
+                </div>
+                
+                <div class="ai-upload-section">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <h3>Rasm yoki video yuklash</h3>
+                        <p>JPG, PNG yoki MP4 formatida, maksimal hajmi 50MB</p>
+                        <input type="file" id="fileInput" accept="image/*,video/*" style="display: none;">
+                        <button class="btn">
+                            Fayl tanlash
+                        </button>
+                        <div class="upload-hint">
+                            <p><i class="fas fa-lightbulb"></i> Maslahat: Yaxshi natija olish uchun yorug' va aniq rasmlardan foydalaning</p>
+                        </div>
+                    </div>
+                    
+                    <div class="upload-preview" id="uploadPreview" style="display: none;">
+                        <div class="preview-header">
+                            <h3>Yuklangan fayl</h3>
+                            <button class="btn-icon" onclick="clearUpload()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="preview-content">
+                            <img id="previewImage" src="" alt="Preview" style="display: none;">
+                            <video id="previewVideo" src="" controls style="display: none;"></video>
+                            <div class="file-info">
+                                <p id="fileName"></p>
+                                <p id="fileSize"></p>
+                            </div>
+                        </div>
+                        <button class="btn" onclick="analyzeImage()">
+                            <i class="fas fa-robot"></i> AI bilan tahlil qilish
+                        </button>
+                    </div>
+                    
+                    <!-- So'nggi tahlil natijalari -->
+                    <div class="recent-analysis-results" id="recentResults" style="display: none;">
+                        <h3>So'nggi tahlil natijalari</h3>
+                        <div class="results-container" id="resultsContainer">
+                            <!-- Yangi tahlil natijalari bu yerga yuklanadi -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">Oldingi tahlillar</h2>
+                </div>
+                
+                <div class="ai-analysis-history" id="analysisHistory">
+                    <!-- Tahlil #1 -->
+                    <div class="analysis-card">
+                        <button class="delete-btn" onclick="showDeleteConfirmation(1, 'Tahlil #1')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <div class="analysis-header">
+                            <div class="analysis-title">
+                                <h4>Tahlil #1</h4>
+                                <span class="analysis-date">Bugun, 14:30</span>
+                            </div>
+                            <span class="analysis-status good">
+                                <i class="fas fa-check-circle"></i> Yaxshi
+                            </span>
+                        </div>
+                        <div class="analysis-image">
+                            <img src="https://images.unsplash.com/photo-1595510045372-0a293cba1d70?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Paxta dalasi">
+                        </div>
+                        <div class="analysis-results">
+                            <div class="result-item">
+                                <span class="result-label">Kasallik aniqlangan:</span>
+                                <span class="result-value">Yo'q</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Zararkunandalar:</span>
+                                <span class="result-value">Minimal</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">O'sish holati:</span>
+                                <span class="result-value">85%</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">AI ishonchliligi:</span>
+                                <span class="result-value confidence high">94%</span>
+                            </div>
+                        </div>
+                        <div class="analysis-actions">
+                            <button class="btn btn-secondary" onclick="downloadReport(1)">
+                                <i class="fas fa-download"></i> Hisobot
+                            </button>
+                            <button class="btn" onclick="reanalyzeImage(1)">
+                                <i class="fas fa-redo"></i> Qayta tahlil
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Tahlil #2 -->
+                    <div class="analysis-card">
+                        <button class="delete-btn" onclick="showDeleteConfirmation(2, 'Tahlil #2')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <div class="analysis-header">
+                            <div class="analysis-title">
+                                <h4>Tahlil #2</h4>
+                                <span class="analysis-date">Kecha, 11:45</span>
+                            </div>
+                            <span class="analysis-status warning">
+                                <i class="fas fa-exclamation-triangle"></i> Diqqat
+                            </span>
+                        </div>
+                        <div class="analysis-image">
+                            <img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Bug'doy dalasi">
+                        </div>
+                        <div class="analysis-results">
+                            <div class="result-item">
+                                <span class="result-label">Kasallik aniqlangan:</span>
+                                <span class="result-value">Mildyu (Mildiyu)</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Zararkunandalar:</span>
+                                <span class="result-value">O'rta</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">O'sish holati:</span>
+                                <span class="result-value">72%</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">AI ishonchliligi:</span>
+                                <span class="result-value confidence medium">87%</span>
+                            </div>
+                        </div>
+                        <div class="analysis-actions">
+                            <button class="btn btn-secondary" onclick="downloadReport(2)">
+                                <i class="fas fa-download"></i> Hisobot
+                            </button>
+                            <button class="btn" onclick="reanalyzeImage(2)">
+                                <i class="fas fa-redo"></i> Qayta tahlil
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Tahlil #3 -->
+                    <div class="analysis-card">
+                        <button class="delete-btn" onclick="showDeleteConfirmation(3, 'Tahlil #3')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <div class="analysis-header">
+                            <div class="analysis-title">
+                                <h4>Tahlil #3</h4>
+                                <span class="analysis-date">2 kun oldin, 09:20</span>
+                            </div>
+                            <span class="analysis-status bad">
+                                <i class="fas fa-times-circle"></i> Muammo
+                            </span>
+                        </div>
+                        <div class="analysis-image">
+                            <img src="https://images.unsplash.com/photo-1627335050929-6f5c69cc49a7?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Paxta kasalligi">
+                        </div>
+                        <div class="analysis-results">
+                            <div class="result-item">
+                                <span class="result-label">Kasallik aniqlangan:</span>
+                                <span class="result-value">Vertitsillyoz</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Zararkunandalar:</span>
+                                <span class="result-value">Yuqori</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">O'sish holati:</span>
+                                <span class="result-value">58%</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">AI ishonchliligi:</span>
+                                <span class="result-value confidence high">96%</span>
+                            </div>
+                        </div>
+                        <div class="analysis-actions">
+                            <button class="btn btn-secondary" onclick="downloadReport(3)">
+                                <i class="fas fa-download"></i> Hisobot
+                            </button>
+                            <button class="btn" onclick="openTreatmentModal(3)">
+                                <i class="fas fa-pills"></i> Davolash
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">AI tizim haqida</h2>
+                </div>
+                
+                <div class="ai-info">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="info-content">
+                            <h4>Qanday ishlaydi?</h4>
+                            <p>AI Ekin Doktori kompyuter ko'rish texnologiyasi yordamida ekinlarning 50 dan ortiq kasallik va zararkunandalarini aniqlaydi. Tizim 1 milliondan ortiq ekin rasmlari bilan mashq qilingan.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <div class="info-content">
+                            <h4>Aniqlik darajasi</h4>
+                            <p>Tizimning o'rtacha aniqlik darajasi 94% ni tashkil qiladi. Har bir tahlil uchun AI ishonchlilik foizini ham ko'rsatadi.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="info-content">
+                            <h4>Tahlil vaqti</h4>
+                            <p>Odatda tahlil jarayoni 5-30 soniya davom etadi. Video tahlili biroz ko'proq vaqt talab qilishi mumkin.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <div class="info-content">
+                            <h4>Qo'llab-quvvatlanadigan ekinlar</h4>
+                            <p>Paxta, bug'doy, makka jo'xori, kartoshka, pomidor, bodring va boshqa 20 dan ortiq ekin turlari.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal: Davolash usullari -->
+    <div class="modal" id="treatmentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Davolash usullari</h2>
+                <span class="close-modal" onclick="closeModal('treatmentModal')">&times;</span>
+            </div>
+            <div class="modal-body" id="treatmentContent">
+                <!-- Davolash usullari bu yerga yuklanadi -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== GLOBAL VARIABLES ====================
+        let analysisCounter = 4;
+        let itemToDelete = null;
+        let isOldAnalysis = false;
+        let itemNameToDelete = '';
+
+        // ==================== GLOBAL FUNCTIONS ====================
+        
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        function showDeleteConfirmation(itemId, itemName) {
+            itemToDelete = itemId;
+            isOldAnalysis = true;
+            itemNameToDelete = itemName;
+            const confirmationText = document.getElementById('confirmationText');
+            confirmationText.textContent = `"${itemName}" tahlil natijasini o'chirishni xohlaysizmi? Bu amalni qaytarib bo'lmaydi.`;
+            openModal('confirmationModal');
+        }
+        
+        function showDeleteConfirmationNew(itemId) {
+            itemToDelete = itemId;
+            isOldAnalysis = false;
+            const confirmationText = document.getElementById('confirmationText');
+            confirmationText.textContent = `Tahlil natijasini o'chirishni xohlaysizmi? Bu amalni qaytarib bo'lmaydi.`;
+            openModal('confirmationModal');
+        }
+
+        document.getElementById('confirmDeleteBtn')?.addEventListener('click', function() {
+            if (itemToDelete !== null) {
+                if (isOldAnalysis) {
+                    deleteAnalysis(itemToDelete);
+                } else {
+                    deleteNewAnalysis(itemToDelete);
+                }
+                closeModal('confirmationModal');
+            }
+        });
+
+        function deleteAnalysis(analysisId) {
+            const analysisCard = document.querySelector(`.analysis-card:nth-child(${analysisId})`);
+            if (analysisCard) {
+                analysisCard.style.opacity = '0';
+                analysisCard.style.transform = 'scale(0.8)';
+                setTimeout(() => {
+                    analysisCard.remove();
+                    updateCardNumbers();
+                    alert(`"${itemNameToDelete}" tahlili o'chirildi.`);
+                }, 300);
+            }
+        }
+
+        function deleteNewAnalysis(resultId) {
+            const resultElement = document.getElementById(`result-${resultId}`);
+            if (resultElement) {
+                resultElement.style.opacity = '0';
+                resultElement.style.transform = 'scale(0.8)';
+                setTimeout(() => {
+                    resultElement.remove();
+                    const resultsContainer = document.getElementById('resultsContainer');
+                    if (resultsContainer.children.length === 0) {
+                        document.getElementById('recentResults').style.display = 'none';
+                    }
+                    alert('Tahlil natijasi o\'chirildi.');
+                }, 300);
+            }
+        }
+
+        function updateCardNumbers() {
+            const cards = document.querySelectorAll('.analysis-card');
+            cards.forEach((card, index) => {
+                const cardId = index + 1;
+                const titleElement = card.querySelector('h4');
+                const newTitle = `Tahlil #${cardId}`;
+                if (titleElement) titleElement.textContent = newTitle;
+                const deleteBtn = card.querySelector('.delete-btn');
+                if (deleteBtn) {
+                    deleteBtn.setAttribute('onclick', `showDeleteConfirmation(${cardId}, '${newTitle}')`);
+                }
+            });
+            analysisCounter = cards.length + 1;
+        }
+
+        // ==================== SIDEBAR NAVIGATION (TO'G'RILANGAN) ====================
+        function setupSidebarNavigation() {
+            const navItems = document.querySelectorAll('.nav-item');
+            
+            navItems.forEach(item => {
+                // Eski click eventlarini olib tashlash uchun yangi element yaratamiz
+                const newItem = item.cloneNode(true);
+                if (item.parentNode) {
+                    item.parentNode.replaceChild(newItem, item);
+                }
+                
+                newItem.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    
+                    // Agar AI Ekin Doktori sahifasida bo'lsak va boshqa sahifaga o'tmoqchi bo'lsak
+                    if (page && page !== 'ai-ekin-doktori.html') {
+                        window.location.href = page;
+                    }
+                });
+            });
+            
+            // Logout tugmasi
+            const logoutBtn = document.querySelector('.logout-btn');
+            if (logoutBtn) {
+                const newLogoutBtn = logoutBtn.cloneNode(true);
+                logoutBtn.parentNode.replaceChild(newLogoutBtn, logoutBtn);
+                
+                newLogoutBtn.addEventListener('click', function() {
+                    if (confirm("Haqiqatan ham hisobdan chiqmoqchimisiz?")) {
+                        localStorage.removeItem('agrovision_user');
+                        window.location.href = 'index.html';
+                    }
+                });
+            }
+        }
+
+        // ==================== FILE UPLOAD FUNCTIONS ====================
+        document.getElementById('fileInput')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) showFilePreview(file);
+        });
+        
+        function showFilePreview(file) {
+            const uploadArea = document.getElementById('uploadArea');
+            const uploadPreview = document.getElementById('uploadPreview');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            const previewImage = document.getElementById('previewImage');
+            const previewVideo = document.getElementById('previewVideo');
+            
+            const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+            fileName.textContent = `Fayl: ${file.name}`;
+            fileSize.textContent = `Hajmi: ${fileSizeMB} MB`;
+            
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    previewImage.style.display = 'block';
+                    previewVideo.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            } else if (file.type.startsWith('video/')) {
+                const url = URL.createObjectURL(file);
+                previewVideo.src = url;
+                previewVideo.style.display = 'block';
+                previewImage.style.display = 'none';
+            }
+            
+            uploadArea.style.display = 'none';
+            uploadPreview.style.display = 'block';
+        }
+        
+        function clearUpload() {
+            document.getElementById('fileInput').value = '';
+            document.getElementById('uploadArea').style.display = 'block';
+            document.getElementById('uploadPreview').style.display = 'none';
+            document.getElementById('previewImage').src = '';
+            document.getElementById('previewVideo').src = '';
+        }
+        
+        function analyzeImage() {
+            const fileInput = document.getElementById('fileInput');
+            if (!fileInput.files[0]) {
+                alert('Iltimos, avval rasm yoki video yuklang');
+                return;
+            }
+            
+            const analyzeBtn = document.querySelector('#uploadPreview .btn');
+            const originalText = analyzeBtn.innerHTML;
+            analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Tahlil qilinmoqda...';
+            analyzeBtn.disabled = true;
+            
+            setTimeout(() => {
+                analyzeBtn.innerHTML = originalText;
+                analyzeBtn.disabled = false;
+                createNewAnalysisResult();
+                document.getElementById('analysisHistory').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 3000);
+        }
+        
+        function createNewAnalysisResult() {
+            const diseases = [
+                { name: 'Yo\'q', probability: 85 },
+                { name: 'Mildyu', probability: 65 },
+                { name: 'Vertitsillyoz', probability: 92 },
+                { name: 'Fusarioz', probability: 78 },
+                { name: 'Alternarioz', probability: 45 },
+                { name: 'Qora chirishi', probability: 70 },
+                { name: 'Sariq chirishi', probability: 60 },
+                { name: 'Zararkunanda hujumi', probability: 80 }
+            ];
+            
+            const pests = ['Yo\'q', 'Minimal', 'O\'rta', 'Yuqori', 'Jiddiy', 'Xavfli'];
+            const growthStatus = [85, 72, 58, 91, 67, 75, 82, 69];
+            const confidence = [94, 87, 96, 82, 90, 85, 92, 88];
+            
+            const diseaseIndex = (analysisCounter - 1) % diseases.length;
+            const pestIndex = (analysisCounter - 1) % pests.length;
+            const growthIndex = (analysisCounter - 1) % growthStatus.length;
+            const confidenceIndex = (analysisCounter - 1) % confidence.length;
+            
+            const analysisResults = {
+                disease: diseases[diseaseIndex],
+                pest: pests[pestIndex],
+                growth: growthStatus[growthIndex],
+                confidence: confidence[confidenceIndex],
+                timestamp: new Date().toLocaleString('uz-UZ'),
+                fileName: `Tahlil #${analysisCounter}`
+            };
+            
+            analysisCounter++;
+            
+            let statusClass = 'good';
+            let statusText = 'Yaxshi';
+            let hasDisease = analysisResults.disease.name !== 'Yo\'q';
+            
+            if (hasDisease) {
+                statusClass = analysisResults.disease.probability > 70 ? 'bad' : 'warning';
+                statusText = analysisResults.disease.probability > 70 ? 'Muammo' : 'Diqqat';
+            }
+            
+            const resultsContainer = document.getElementById('resultsContainer');
+            const recentResults = document.getElementById('recentResults');
+            recentResults.style.display = 'block';
+            const resultId = Date.now();
+            
+            let actionButtons = '';
+            if (hasDisease) {
+                actionButtons = `
+                    <button class="btn btn-secondary" onclick="downloadReport(${resultId})">
+                        <i class="fas fa-download"></i> Hisobot
+                    </button>
+                    <button class="btn" onclick="openTreatmentModal(${resultId})">
+                        <i class="fas fa-pills"></i> Davolash
+                    </button>
+                `;
+            } else {
+                actionButtons = `
+                    <button class="btn btn-secondary" onclick="downloadReport(${resultId})">
+                        <i class="fas fa-download"></i> Hisobot
+                    </button>
+                    <button class="btn" onclick="reanalyzeNewImage(${resultId})">
+                        <i class="fas fa-redo"></i> Qayta tahlil
+                    </button>
+                `;
+            }
+            
+            const newResultHTML = `
+                <div class="result-item-card" id="result-${resultId}">
+                    <button class="delete-btn" onclick="showDeleteConfirmationNew(${resultId})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                    <div class="result-header">
+                        <div class="result-title">
+                            <h4>${analysisResults.fileName}</h4>
+                            <span class="result-date">${analysisResults.timestamp}</span>
+                        </div>
+                        <span class="result-status ${statusClass}">
+                            <i class="fas fa-${statusClass === 'good' ? 'check-circle' : statusClass === 'warning' ? 'exclamation-triangle' : 'times-circle'}"></i> ${statusText}
+                        </span>
+                    </div>
+                    <div class="result-image">
+                        <img src="${document.getElementById('previewImage').src || 'https://images.unsplash.com/photo-1595510045372-0a293cba1d70?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80'}" alt="Tahlil rasmi">
+                    </div>
+                    <div class="result-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Kasallik aniqlangan:</span>
+                            <span class="detail-value">${analysisResults.disease.name}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Zararkunandalar:</span>
+                            <span class="detail-value">${analysisResults.pest}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">O'sish holati:</span>
+                            <span class="detail-value">${analysisResults.growth}%</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">AI ishonchliligi:</span>
+                            <span class="detail-value confidence ${analysisResults.confidence > 90 ? 'high' : analysisResults.confidence > 80 ? 'medium' : 'low'}">
+                                ${analysisResults.confidence}%
+                            </span>
+                        </div>
+                    </div>
+                    <div class="result-actions">
+                        ${actionButtons}
+                    </div>
+                </div>
+            `;
+            
+            resultsContainer.insertAdjacentHTML('afterbegin', newResultHTML);
+            clearUpload();
+            recentResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            alert('Tahlil muvaffaqiyatli yakunlandi! Natijalar yuqorida ko\'rsatilgan.');
+        }
+        
+        // Drag & drop
+        const uploadArea = document.getElementById('uploadArea');
+        if (uploadArea) {
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'var(--primary-color)';
+                this.style.backgroundColor = 'rgba(26, 92, 54, 0.05)';
+            });
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'var(--border-color)';
+                this.style.backgroundColor = 'white';
+            });
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'var(--border-color)';
+                this.style.backgroundColor = 'white';
+                const file = e.dataTransfer.files[0];
+                if (file) {
+                    document.getElementById('fileInput').files = e.dataTransfer.files;
+                    showFilePreview(file);
+                }
+            });
+            uploadArea.addEventListener('click', function() {
+                document.getElementById('fileInput').click();
+            });
+        }
+
+        // ==================== ANALYSIS FUNCTIONS ====================
+        function downloadReport(analysisId) {
+            alert(`Hisobot #${analysisId} yuklanmoqda...`);
+            setTimeout(() => {
+                const reportData = {
+                    id: analysisId,
+                    title: `Tahlil hisoboti #${analysisId}`,
+                    date: new Date().toLocaleString('uz-UZ'),
+                    content: `Ekin tahlili hisoboti. Tahlil ID: ${analysisId}.`
+                };
+                const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `agrovision_tahlil_${analysisId}_${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                alert(`Hisobot #${analysisId} muvaffaqiyatli yuklandi!`);
+            }, 1000);
+        }
+
+        function reanalyzeImage(analysisId) {
+            const card = document.querySelector(`.analysis-card:nth-child(${analysisId})`);
+            if (!card) return;
+            
+            const button = card.querySelector('.btn:not(.btn-secondary)');
+            if (button && button.textContent.includes('Qayta tahlil')) {
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Tahlil...';
+                button.disabled = true;
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                    
+                    const cardIndex = analysisId - 1;
+                    const newConfidence = [94, 87, 96, 82, 90, 85, 92, 88][cardIndex % 8];
+                    const newGrowth = [85, 72, 58, 91, 67, 75, 82, 69][cardIndex % 8];
+                    
+                    const confidenceElement = card.querySelector('.confidence');
+                    const growthElement = card.querySelectorAll('.result-item')[2]?.querySelector('.result-value');
+                    
+                    if (confidenceElement) {
+                        confidenceElement.textContent = `${newConfidence}%`;
+                        confidenceElement.className = `result-value confidence ${newConfidence > 90 ? 'high' : newConfidence > 80 ? 'medium' : 'low'}`;
+                    }
+                    if (growthElement) growthElement.textContent = `${newGrowth}%`;
+                    
+                    alert(`Tahlil #${analysisId} yangilandi! Yangi ishonchlilik: ${newConfidence}%`);
+                }, 2000);
+            }
+        }
+
+        function reanalyzeNewImage(resultId) {
+            const resultElement = document.getElementById(`result-${resultId}`);
+            if (!resultElement) return;
+            
+            const button = resultElement.querySelector('.btn:nth-child(2)');
+            if (button && button.textContent.includes('Qayta tahlil')) {
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Tahlil...';
+                button.disabled = true;
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                    
+                    const newConfidence = Math.floor(90 + Math.random() * 9);
+                    const newGrowth = Math.floor(75 + Math.random() * 21);
+                    
+                    const confidenceElement = resultElement.querySelector('.confidence');
+                    const growthElement = resultElement.querySelectorAll('.detail-row')[2]?.querySelector('.detail-value');
+                    
+                    if (confidenceElement) {
+                        confidenceElement.textContent = `${newConfidence}%`;
+                        confidenceElement.className = `detail-value confidence ${newConfidence > 90 ? 'high' : 'medium'}`;
+                    }
+                    if (growthElement) growthElement.textContent = `${newGrowth}%`;
+                    
+                    alert(`Tahlil yangilandi! Yangi ishonchlilik: ${newConfidence}%`);
+                }, 2000);
+            }
+        }
+
+        function openTreatmentModal(analysisId) {
+            const treatments = {
+                1: ["Bordeaux aralashmasi (mis sulfat + ohak) - har 10-14 kunda bir", "Fungitsidlar: Tebuconazole, Azoxystrobin - 0.2% eritma", "Tabiiy vositalar: Sarimsoq ekstrakti, Neem yog'i - har hafta"],
+                2: ["Kasallikni oldini olish uchun naviy rotatsiya - 3-4 yil davomida", "Fungitsidlar: Propiconazole, Cyproconazole - 0.15% eritma", "Tuproqni tozalash va sterilizatsiya - yiliga bir marta"],
+                3: ["Vertitsillyozga qarshi fungitsidlar - Thiophanate-methyl", "Tuproq pH darajasini 7.0 ga yaqinlashtirish - ohak bilan", "Qarshilikli navlarni ekish - keyingi mavsumda"]
+            };
+            
+            const treatmentId = analysisId <= 3 ? analysisId : 3;
+            const treatmentContent = document.getElementById('treatmentContent');
+            treatmentContent.innerHTML = `
+                <div class="treatment-options">
+                    <h3>Davolash usullari (Tahlil #${treatmentId})</h3>
+                    <p>Quyidagi davolash usullarini tavsiya qilamiz:</p>
+                    <ol class="treatment-list">
+                        ${treatments[treatmentId] ? treatments[treatmentId].map(item => `<li>${item}</li>`).join('') : '<li>Ma\'lumot mavjud emas</li>'}
+                    </ol>
+                    <div style="margin-top: 20px; padding: 15px; background-color: rgba(255, 152, 0, 0.1); border-radius: 8px;">
+                        <p><strong>Diqqat:</strong> Davolash usullarini qo'llashdan oldin mahalliy agronom bilan maslahatlashing. Dozalarni aniq hisoblang.</p>
+                    </div>
+                    <div class="result-actions" style="margin-top: 20px;">
+                        <button class="btn btn-secondary" onclick="downloadReport(${analysisId})">
+                            <i class="fas fa-download"></i> Hisobot yuklash
+                        </button>
+                        <button class="btn" onclick="closeModal('treatmentModal')">
+                            Yopish
+                        </button>
+                    </div>
+                </div>
+            `;
+            openModal('treatmentModal');
+        }
+
+        // ==================== SCROLL TOP FUNCTION ====================
+        function setupScrollTopButton() {
+            const scrollTopBtn = document.getElementById('scrollTopBtn');
+            if (scrollTopBtn) {
+                window.addEventListener('scroll', function() {
+                    if (window.pageYOffset > 300) {
+                        scrollTopBtn.classList.add('show');
+                    } else {
+                        scrollTopBtn.classList.remove('show');
+                    }
+                });
+                scrollTopBtn.addEventListener('click', function() {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }
+        }
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            setupScrollTopButton();
+            setupSidebarNavigation();
+            
+            const userData = localStorage.getItem('agrovision_user');
+            if (userData) {
+                try {
+                    const user = JSON.parse(userData);
+                    const avatar = document.querySelector('.avatar');
+                    const userName = document.querySelector('.user-name');
+                    const userPhone = document.querySelector('.user-phone');
+                    if (avatar && user.name) avatar.textContent = user.name.charAt(0).toUpperCase();
+                    if (userName && user.name) userName.textContent = user.name;
+                    if (userPhone && user.phone) userPhone.textContent = user.phone;
+                } catch (error) {
+                    console.error('Foydalanuvchi ma\'lumotlarini o\'qishda xatolik:', error);
+                }
+            }
+            
+            window.onclick = function(event) {
+                if (event.target.classList.contains('modal')) {
+                    closeModal(event.target.id);
+                }
+            };
+            
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    const modals = document.querySelectorAll('.modal');
+                    modals.forEach(modal => {
+                        if (modal.style.display === 'flex') closeModal(modal.id);
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
