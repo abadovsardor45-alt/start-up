@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bozor narxlari | AgroVision</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Bozor narxlari uchun maxsus stillar */
+        .market-filter {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .market-filter select {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: white;
+            font-size: 0.9rem;
+            min-width: 150px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .market-filter select:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .market-filter select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(26, 92, 54, 0.2);
+        }
+        
+        .market-prices {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .price-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .price-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .price-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .crop-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .crop-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        /* Mahsulot turi bo'yicha icon ranglari */
+        .crop-icon.cotton { background-color: #2196F3; }
+        .crop-icon.wheat { background-color: #FF9800; }
+        .crop-icon.potato { background-color: #8BC34A; }
+        .crop-icon.apple { background-color: #F44336; }
+        .crop-icon.rice { background-color: #009688; }
+        .crop-icon.carrot { background-color: #FF5722; }
+        .crop-icon.tomato { background-color: #E91E63; }
+        .crop-icon.onion { background-color: #9C27B0; }
+        .crop-icon.corn { background-color: #FFC107; }
+        .crop-icon.vegetable { background-color: #4CAF50; }
+        .crop-icon.fruit { background-color: #E91E63; }
+        
+        .crop-info h3 {
+            margin: 0 0 5px 0;
+            color: var(--text-color);
+            font-size: 1.1rem;
+        }
+        
+        .crop-grade {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            background-color: var(--light-color);
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+        
+        .price-change {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .price-change.up {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+        }
+        
+        .price-change.down {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+        }
+        
+        .price-change.stable {
+            background-color: rgba(158, 158, 158, 0.1);
+            color: #9e9e9e;
+        }
+        
+        .price-body {
+            margin-bottom: 20px;
+            flex: 1;
+        }
+        
+        .price-main {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 15px;
+        }
+        
+        .price-current {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-right: 10px;
+        }
+        
+        .price-unit {
+            font-size: 1rem;
+            color: var(--text-light);
+        }
+        
+        .price-details {
+            display: grid;
+            gap: 10px;
+        }
+        
+        .price-detail {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .detail-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .detail-value {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .trend-up {
+            color: #4caf50;
+        }
+        
+        .trend-down {
+            color: #f44336;
+        }
+        
+        .trend-stable {
+            color: #9e9e9e;
+        }
+        
+        .price-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .market-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        
+        .market-info span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+        
+        .price-trends {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+        
+        .trend-chart {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .chart-header h4 {
+            margin: 0;
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+        
+        .chart-stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .chart-stats .stat {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        
+        .stat-value {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .chart-container {
+            height: 200px;
+            position: relative;
+        }
+        
+        .trend-visualization {
+            height: 150px;
+            position: relative;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+        
+        .trend-line {
+            position: absolute;
+            left: 10%;
+            right: 10%;
+            background: linear-gradient(to right, var(--primary-color), #4caf50);
+            height: 3px;
+            bottom: 0;
+        }
+        
+        .trend-point {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .chart-labels {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 10%;
+        }
+        
+        .chart-labels span {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        
+        .trend-summary {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .trend-summary h4 {
+            margin: 0 0 20px 0;
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+        
+        .analysis-points {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .analysis-point {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .analysis-point.positive {
+            background-color: rgba(76, 175, 80, 0.1);
+            border-left: 3px solid #4caf50;
+        }
+        
+        .analysis-point.negative {
+            background-color: rgba(244, 67, 54, 0.1);
+            border-left: 3px solid #f44336;
+        }
+        
+        .analysis-point.neutral {
+            background-color: rgba(158, 158, 158, 0.1);
+            border-left: 3px solid #9e9e9e;
+        }
+        
+        .analysis-point i {
+            font-size: 1.2rem;
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+        
+        .analysis-point.positive i {
+            color: #4caf50;
+        }
+        
+        .analysis-point.negative i {
+            color: #f44336;
+        }
+        
+        .analysis-point.neutral i {
+            color: #9e9e9e;
+        }
+        
+        .analysis-point h5 {
+            margin: 0 0 5px 0;
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+        
+        .analysis-point p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            line-height: 1.4;
+        }
+        
+        .market-forecast {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+        }
+        
+        .forecast-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .forecast-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .forecast-header h4 {
+            margin: 0;
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+        
+        .forecast-period {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            background-color: var(--light-color);
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+        
+        .forecast-body {
+            margin-bottom: 20px;
+        }
+        
+        .forecast-direction {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .forecast-direction.up {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+        }
+        
+        .forecast-direction.down {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+        }
+        
+        .forecast-direction.stable {
+            background-color: rgba(158, 158, 158, 0.1);
+            color: #9e9e9e;
+        }
+        
+        .forecast-details p {
+            color: var(--text-light);
+            margin-bottom: 15px;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+        
+        .forecast-factors {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .factor {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .factor.positive {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+        
+        .factor.negative {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+        
+        .factor.neutral {
+            background-color: rgba(158, 158, 158, 0.2);
+            color: #9e9e9e;
+        }
+        
+        .forecast-confidence {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            font-size: 0.85rem;
+        }
+        
+        .confidence-value {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        
+        .confidence-value.high {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+        }
+        
+        .confidence-value.medium {
+            background-color: rgba(255, 152, 0, 0.1);
+            color: #ff9800;
+        }
+        
+        .confidence-value.low {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+        }
+        
+        .trend-period {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .trend-period select {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .trend-period select:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .trend-period select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(26, 92, 54, 0.2);
+        }
+        
+        /* Modal uchun qo'shimcha stillar */
+        .crop-details {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .factors-list {
+            padding-left: 20px;
+            margin: 0;
+        }
+        
+        .factors-list li {
+            margin-bottom: 8px;
+            color: var(--text-light);
+        }
+        
+        .recommendation-card {
+            background-color: rgba(255, 193, 7, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            border-left: 3px solid #FFC107;
+        }
+        
+        .recommendation-card i {
+            color: #FFC107;
+            font-size: 1.2rem;
+        }
+        
+        .detail-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        
+        /* Filter natijasi uchun xabar */
+        .filter-results {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: rgba(26, 92, 54, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(26, 92, 54, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .filter-results .results-info {
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+        
+        .filter-results .clear-filters {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .filter-results .clear-filters:hover {
+            text-decoration: underline;
+        }
+        
+        /* Responsive dizayn */
+        @media (max-width: 1200px) {
+            .market-forecast {
+                grid-template-columns: 1fr;
+            }
+            
+            .price-trends {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .market-prices {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .market-filter {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .market-filter select {
+                width: 100%;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .price-card {
+                padding: 20px;
+            }
+            
+            .price-current {
+                font-size: 2rem;
+            }
+            
+            .detail-actions {
+                flex-direction: column;
+            }
+            
+            .detail-actions button {
+                width: 100%;
+            }
+            
+            .filter-results {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .market-prices {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .chart-stats {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-seedling"></i>
+                    <div>
+                        <h1>Agro<span>Vision</span></h1>
+                        <p class="tagline">Aqlli Fermer</p>
+                    </div>
+                </div>
+                
+                <div class="farm-info">
+                    <div class="farm-name">Abror Farm</div>
+                    <div class="farm-location">Farg'ona viloyati</div>
+                    <div class="farm-progress">
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 65%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>Ekin holati</span>
+                            <span class="progress-percent">65%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-menu">
+                <div class="nav-item" data-page="dashboard.html">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-page="dalalarim.html">
+                    <i class="fas fa-tractor"></i>
+                    <span>Mening dalalarim</span>
+                </div>
+                <div class="nav-item" data-page="sensorlar.html">
+                    <i class="fas fa-microchip"></i>
+                    <span>Sensorlar</span>
+                    <span class="badge">5</span>
+                </div>
+                <div class="nav-item" data-page="ai-ekin-doktori.html">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Ekin Doktori</span>
+                    <span class="badge">Yangi</span>
+                </div>
+                <div class="nav-item" data-page="ai-tavsiyalari.html">
+                    <i class="fas fa-brain"></i>
+                    <span>AI Tavsiyalari</span>
+                </div>
+                <div class="nav-item" data-page="ob-havo.html">
+                    <i class="fas fa-cloud-sun"></i>
+                    <span>Ob-havo</span>
+                </div>
+                <div class="nav-item" data-page="tahlillar.html">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Tahlillar</span>
+                </div>
+                <div class="nav-item active" data-page="bozor-narxlari.html">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>Bozor narxlari</span>
+                </div>
+                <div class="nav-item" data-page="sug-orish.html">
+                    <i class="fas fa-tint"></i>
+                    <span>Aqlli Sug'orish</span>
+                </div>
+                <div class="nav-item" data-page="ogit-hisobi.html">
+                    <i class="fas fa-flask"></i>
+                    <span>O'g'it hisobi</span>
+                </div>
+                <div class="nav-item" data-page="sozlamalar.html">
+                    <i class="fas fa-cog"></i>
+                    <span>Sozlamalar</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Chiqish</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Asosiy kontent -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Bozor narxlari</h1>
+                <div class="header-actions">
+                    <div class="user-info">
+                        <div class="avatar">A</div>
+                        <div class="user-details">
+                            <div class="user-name">Abror Farm</div>
+                            <div class="user-phone">+998 90 123 4567</div>
+                        </div>
+                    </div>
+                    <div class="market-refresh">
+                        <button class="btn btn-secondary" onclick="refreshMarketPrices()">
+                            <i class="fas fa-sync-alt"></i> Yangilash
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Filter natijalari -->
+            <div class="filter-results" id="filterResults" style="display: none;">
+                <div class="results-info">
+                    <span id="filterMessage"></span>
+                </div>
+                <button class="clear-filters" onclick="clearFilters()">
+                    <i class="fas fa-times"></i> Filtrlarni tozalash
+                </button>
+            </div>
+            
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">Joriy bozor narxlari</h2>
+                    <div class="market-filter">
+                        <select id="marketRegion">
+                            <option value="all">Barcha viloyatlar</option>
+                            <option value="toshkent">Toshkent</option>
+                            <option value="fargona">Farg'ona</option>
+                            <option value="andijon">Andijon</option>
+                            <option value="samarqand">Samarqand</option>
+                            <option value="namangan">Namangan</option>
+                            <option value="buxoro">Buxoro</option>
+                        </select>
+                        <select id="marketCategory">
+                            <option value="all">Barcha kategoriyalar</option>
+                            <option value="cotton">Paxta</option>
+                            <option value="wheat">Bug'doy</option>
+                            <option value="vegetables">Sabzavotlar</option>
+                            <option value="fruits">Mevalar</option>
+                            <option value="rice">Guruch</option>
+                            <option value="corn">Makka jo'xori</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="market-prices" id="marketPricesContainer">
+                    <!-- Bozor narxlari kartalari JavaScript orqali yuklanadi -->
+                </div>
+                
+                <!-- Agar mahsulot topilmasa -->
+                <div class="no-results" id="noResults" style="display: none; text-align: center; padding: 40px;">
+                    <i class="fas fa-search" style="font-size: 3rem; color: var(--border-color); margin-bottom: 20px;"></i>
+                    <h3 style="color: var(--text-light); margin-bottom: 10px;">Mahsulot topilmadi</h3>
+                    <p style="color: var(--text-light);">Tanlangan filtrlarga mos keladigan mahsulot topilmadi.</p>
+                    <button class="btn btn-secondary" onclick="clearFilters()" style="margin-top: 20px;">
+                        Barcha filtrlarni tozalash
+                    </button>
+                </div>
+            </div>
+            
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">Narx trendlari</h2>
+                    <div class="trend-period">
+                        <select id="trendPeriod">
+                            <option value="week">1 hafta</option>
+                            <option value="month" selected>1 oy</option>
+                            <option value="3months">3 oy</option>
+                            <option value="year">1 yil</option>
+                        </select>
+                        <button class="btn" onclick="downloadReport()">
+                            <i class="fas fa-download"></i> Hisobot
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="price-trends">
+                    <div class="trend-chart">
+                        <div class="chart-header">
+                            <h4>Paxta narxi o'zgarishi (<span id="trendPeriodText">1 oy</span>)</h4>
+                            <div class="chart-stats">
+                                <span class="stat">
+                                    <span class="stat-label">O'rtacha:</span>
+                                    <span class="stat-value">17,850 so'm</span>
+                                </span>
+                                <span class="stat">
+                                    <span class="stat-label">O'zgarish:</span>
+                                    <span class="stat-value trend-up">+650 so'm</span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <div class="trend-visualization" id="trendChart">
+                                <div class="trend-line"></div>
+                                <div class="trend-point" style="left: 10%; bottom: 30%;"></div>
+                                <div class="trend-point" style="left: 30%; bottom: 45%;"></div>
+                                <div class="trend-point" style="left: 50%; bottom: 60%;"></div>
+                                <div class="trend-point" style="left: 70%; bottom: 75%;"></div>
+                                <div class="trend-point" style="left: 90%; bottom: 90%;"></div>
+                            </div>
+                            <div class="chart-labels">
+                                <span>1 hafta</span>
+                                <span>2 hafta</span>
+                                <span>3 hafta</span>
+                                <span>4 hafta</span>
+                                <span>Joriy</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="trend-summary">
+                        <h4>Bozor tahlili</h4>
+                        <div class="analysis-points">
+                            <div class="analysis-point positive">
+                                <i class="fas fa-check-circle"></i>
+                                <div>
+                                    <h5>Paxta narxi ko'tarilmoqda</h5>
+                                    <p>Xalqaro bozorda talab oshishi natijasida paxta narxi 4 hafta davomida o'smoqda.</p>
+                                </div>
+                            </div>
+                            <div class="analysis-point negative">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <div>
+                                    <h5>Bug'doy narxi pasaymoqda</h5>
+                                    <p>Yangi hosilning bozorga chiqishi bilan bug'doy narxi biroz pasaygan.</p>
+                                </div>
+                            </div>
+                            <div class="analysis-point neutral">
+                                <i class="fas fa-info-circle"></i>
+                                <div>
+                                    <h5>Sabzavotlar barqaror</h5>
+                                    <p>Kartoshka va piyoz narxlari mavsumiy o'zgarishlar doirasida barqaror holatda.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">AI Bozor prognozi</h2>
+                    <button class="btn btn-secondary" onclick="downloadForecastReport()">
+                        <i class="fas fa-download"></i> Prognoz hisoboti
+                    </button>
+                </div>
+                
+                <div class="market-forecast" id="marketForecastContainer">
+                    <!-- AI prognozlari JavaScript orqali yuklanadi -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal: Mahsulot batafsil ma'lumotlari -->
+    <div class="modal" id="cropDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="cropModalTitle">Mahsulot tafsilotlari</h3>
+                <button class="close-modal" onclick="closeModal('cropDetailsModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="cropModalContent">
+                <!-- Mahsulot ma'lumotlari bu yerga yuklanadi -->
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script>
+        // Bozor narxlari ma'lumotlari
+        const marketProducts = [
+            {
+                id: 1,
+                name: "Paxta (1-sort)",
+                type: "cotton",
+                category: "cotton",
+                region: "fargona",
+                icon: "fas fa-seedling",
+                currentPrice: "18,500",
+                averagePrice: "17,800",
+                maxPrice: "19,200",
+                weeklyChange: "+850",
+                monthlyChange: "+4.5%",
+                trend: "up",
+                grade: "Yuqori sifat",
+                market: "Farg'ona bozori",
+                updateTime: "Bugun, 14:30",
+                description: "Paxta - O'zbekistonning asosiy eksport mahsuloti. Yuqori sifatli 1-sort paxta xalqaro bozorda yuqori talabga ega.",
+                factors: [
+                    "Xalqaro bozorda talab oshishi",
+                    "Valyuta kursining barqarorligi",
+                    "Hosilning yaxshi sifatda bo'lishi"
+                ],
+                recommendation: "Hosilni saqlash va narxning yuqori cho'qqisida sotish tavsiya etiladi."
+            },
+            {
+                id: 2,
+                name: "Bug'doy (qizil)",
+                type: "wheat",
+                category: "wheat",
+                region: "andijon",
+                icon: "fas fa-wheat-alt",
+                currentPrice: "6,800",
+                averagePrice: "6,900",
+                maxPrice: "7,100",
+                weeklyChange: "-100",
+                monthlyChange: "-1.2%",
+                trend: "down",
+                grade: "1-sort",
+                market: "Andijon bozori",
+                updateTime: "Bugun, 13:45",
+                description: "Bug'doy - mamlakatimizda eng ko'p iste'mol qilinadigan don mahsuloti. Qizil bug'doy non tayyorlash uchun eng yaxshi sifat hisoblanadi.",
+                factors: [
+                    "Yangi hosilning bozorga chiqishi",
+                    "Davlat narx tartibga solishi",
+                    "Import raqobati"
+                ],
+                recommendation: "Qisqa muddatda narx barqaror bo'lishi kutilmoqda. Sotish uchun yaxshi vaqt."
+            },
+            {
+                id: 3,
+                name: "Kartoshka",
+                type: "potato",
+                category: "vegetables",
+                region: "toshkent",
+                icon: "fas fa-carrot",
+                currentPrice: "4,200",
+                averagePrice: "3,900",
+                maxPrice: "4,500",
+                weeklyChange: "+300",
+                monthlyChange: "+8.3%",
+                trend: "up",
+                grade: "Mahalliy",
+                market: "Toshkent bozori",
+                updateTime: "Bugun, 12:15",
+                description: "Kartoshka - O'zbekistonning eng ko'p iste'mol qilinadigan sabzavotlaridan biri. Mahalliy navlar mavsumiga qarab narx o'zgaradi.",
+                factors: [
+                    "Mavsumiy talab o'zgarishi",
+                    "Hosil hajmi",
+                    "Saqlash xarajatlari"
+                ],
+                recommendation: "Keyingi 2 hafta ichida narxning barqarorlashishi kutilmoqda. Hozir sotish tavsiya etiladi."
+            },
+            {
+                id: 4,
+                name: "Olma (Golden)",
+                type: "apple",
+                category: "fruits",
+                region: "samarqand",
+                icon: "fas fa-apple-alt",
+                currentPrice: "12,500",
+                averagePrice: "12,500",
+                maxPrice: "13,000",
+                weeklyChange: "0",
+                monthlyChange: "0.0%",
+                trend: "stable",
+                grade: "Import",
+                market: "Samarqand bozori",
+                updateTime: "Bugun, 11:30",
+                description: "Golden olma - xalq orasida eng mashhur olma navlaridan biri. Import qilingan Golden olma mahalliy navlarga qaraganda yuqori narxda sotiladi.",
+                factors: [
+                    "Import narxlari",
+                    "Mavsumiy taklif",
+                    "Mahalliy raqobat"
+                ],
+                recommendation: "Import narxlarining oshishi mumkin. Saqlash va qish mavsumida sotish tavsiya etiladi."
+            },
+            {
+                id: 5,
+                name: "Guruch (Oq)",
+                type: "rice",
+                category: "rice",
+                region: "fargona",
+                icon: "fas fa-seedling",
+                currentPrice: "9,800",
+                averagePrice: "9,500",
+                maxPrice: "10,200",
+                weeklyChange: "+300",
+                monthlyChange: "+3.2%",
+                trend: "up",
+                grade: "Mahsuldor",
+                market: "Farg'ona bozori",
+                updateTime: "Bugun, 10:45",
+                description: "Oq guruch - O'zbekistonning an'anaviy oziq-ovqat mahsuloti. Sifatli guruch doim yuqori talabga ega.",
+                factors: [
+                    "Hosil sifat darajasi",
+                    "Eksport talabi",
+                    "Iste'molchilar istehomi"
+                ],
+                recommendation: "Narxning o'sishi davom etishi kutilmoqda. Saqlash va keyinroq sotish foydali bo'lishi mumkin."
+            },
+            {
+                id: 6,
+                name: "Makka jo'xori",
+                type: "corn",
+                category: "corn",
+                region: "andijon",
+                icon: "fas fa-seedling",
+                currentPrice: "3,500",
+                averagePrice: "3,400",
+                maxPrice: "3,700",
+                weeklyChange: "+100",
+                monthlyChange: "+3.0%",
+                trend: "up",
+                grade: "Yem-xashak",
+                market: "Andijon bozori",
+                updateTime: "Bugun, 09:15",
+                description: "Makka jo'xori - chorvachilikda asosiy yem-xashak sifatida ishlatiladi. Sug'oriladigan dalalarda yuqori hosil beradi.",
+                factors: [
+                    "Chorvachilik sohasi talabi",
+                    "Hosil hajmi",
+                    "Import raqobati"
+                ],
+                recommendation: "Yem-xashak mavsumi boshlanishi bilan narxning oshishi kutilmoqda. Saqlash tavsiya etiladi."
+            },
+            {
+                id: 7,
+                name: "Pomidor",
+                type: "tomato",
+                category: "vegetables",
+                region: "toshkent",
+                icon: "fas fa-seedling",
+                currentPrice: "5,800",
+                averagePrice: "5,500",
+                maxPrice: "6,200",
+                weeklyChange: "+300",
+                monthlyChange: "+5.5%",
+                trend: "up",
+                grade: "Mahalliy",
+                market: "Toshkent bozori",
+                updateTime: "Bugun, 15:20",
+                description: "Pomidor - O'zbekistonning eng mashhur sabzavotlaridan biri. Mahalliy navlar mavsumiga qarab narx o'zgaradi.",
+                factors: [
+                    "Mavsumiy talab",
+                    "Hosil sifat darajasi",
+                    "Import narxlari"
+                ],
+                recommendation: "Keyingi hafta narxning oshishi kutilmoqda. Hozir sotish tavsiya etiladi."
+            },
+            {
+                id: 8,
+                name: "Banan",
+                type: "banana",
+                category: "fruits",
+                region: "samarqand",
+                icon: "fas fa-seedling",
+                currentPrice: "15,500",
+                averagePrice: "15,000",
+                maxPrice: "16,000",
+                weeklyChange: "+500",
+                monthlyChange: "+3.3%",
+                trend: "up",
+                grade: "Import",
+                market: "Samarqand bozori",
+                updateTime: "Bugun, 14:10",
+                description: "Banan - import qilinadigan eng mashhur mevalardan biri. Yil davomida doimiy talabga ega.",
+                factors: [
+                    "Import narxlari",
+                    "Transport xarajatlari",
+                    "Mahalliy raqobat"
+                ],
+                recommendation: "Import narxlari oshishi mumkin. Saqlash va qish mavsumida sotish tavsiya etiladi."
+            },
+            {
+                id: 9,
+                name: "Piyoz",
+                type: "onion",
+                category: "vegetables",
+                region: "namangan",
+                icon: "fas fa-seedling",
+                currentPrice: "3,200",
+                averagePrice: "3,000",
+                maxPrice: "3,500",
+                weeklyChange: "+200",
+                monthlyChange: "+6.7%",
+                trend: "up",
+                grade: "Mahalliy",
+                market: "Namangan bozori",
+                updateTime: "Bugun, 13:30",
+                description: "Piyoz - O'zbekiston oshxonasining ajralmas qismi. Mahalliy navlar mavsumiga qarab narx o'zgaradi.",
+                factors: [
+                    "Mavsumiy talab",
+                    "Hosil hajmi",
+                    "Saqlash imkoniyatlari"
+                ],
+                recommendation: "Keyingi oy narxning oshishi kutilmoqda. Saqlash va keyinroq sotish foydali bo'lishi mumkin."
+            },
+            {
+                id: 10,
+                name: "Sabzi",
+                type: "carrot",
+                category: "vegetables",
+                region: "buxoro",
+                icon: "fas fa-carrot",
+                currentPrice: "2,800",
+                averagePrice: "2,600",
+                maxPrice: "3,000",
+                weeklyChange: "+200",
+                monthlyChange: "+7.7%",
+                trend: "up",
+                grade: "Mahalliy",
+                market: "Buxoro bozori",
+                updateTime: "Bugun, 11:45",
+                description: "Sabzi - O'zbekistonning eng ko'p iste'mol qilinadigan sabzavotlaridan biri. Mahalliy navlar mavsumiga qarab narx o'zgaradi.",
+                factors: [
+                    "Mavsumiy talab",
+                    "Hosil sifat darajasi",
+                    "Import narxlari"
+                ],
+                recommendation: "Keyingi hafta narxning oshishi kutilmoqda. Hozir sotish tavsiya etiladi."
+            }
+        ];
+        
+        // AI prognoz ma'lumotlari
+        const marketForecasts = [
+            {
+                id: 1,
+                name: "Paxta (1-sort)",
+                period: "Keyingi 2 hafta",
+                direction: "up",
+                prediction: "3-5% oshishi kutilmoqda",
+                description: "Xalqaro bozorda talabning davom etishi va valyuta kursining barqarorligi paxta narxining o'sishiga olib kelishi mumkin.",
+                factors: [
+                    { type: "positive", text: "Talab oshishi" },
+                    { type: "positive", text: "Valyuta barqarorligi" },
+                    { type: "neutral", text: "Hosil holati" }
+                ],
+                confidence: "high",
+                confidenceValue: "85%"
+            },
+            {
+                id: 2,
+                name: "Bug'doy (qizil)",
+                period: "Keyingi 2 hafta",
+                direction: "stable",
+                prediction: "Barqaror bo'lishi kutilmoqda",
+                description: "Hosilning bozorga chiqishi va davlat tartibga solishi natijasida bug'doy narxi barqaror bo'lishi kutilmoqda.",
+                factors: [
+                    { type: "negative", text: "Hosil chiqishi" },
+                    { type: "positive", text: "Davlat tartibi" },
+                    { type: "neutral", text: "Import raqobati" }
+                ],
+                confidence: "medium",
+                confidenceValue: "72%"
+            },
+            {
+                id: 3,
+                name: "Kartoshka",
+                period: "Keyingi 1 hafta",
+                direction: "up",
+                prediction: "2-4% oshishi kutilmoqda",
+                description: "Mavsumiy talabning oshishi va yangi hosilning kechikishi kartoshka narxining o'sishiga olib kelishi mumkin.",
+                factors: [
+                    { type: "positive", text: "Mavsumiy talab" },
+                    { type: "negative", text: "Hosil kechikishi" },
+                    { type: "neutral", text: "Import taklifi" }
+                ],
+                confidence: "medium",
+                confidenceValue: "68%"
+            }
+        ];
+        
+        // Sahifa yuklanganda
+        document.addEventListener('DOMContentLoaded', function() {
+            // Bozor narxlarini yuklash
+            loadMarketPrices();
+            
+            // AI prognozlarini yuklash
+            loadMarketForecasts();
+            
+            // Foydalanuvchi ma'lumotlarini o'rnatish
+            const userData = localStorage.getItem('agrovision_user');
+            if (userData) {
+                const user = JSON.parse(userData);
+                const avatar = document.querySelector('.avatar');
+                const userName = document.querySelector('.user-name');
+                const userPhone = document.querySelector('.user-phone');
+                
+                if (avatar && user.name) {
+                    avatar.textContent = user.name.charAt(0).toUpperCase();
+                }
+                
+                if (userName && user.name) {
+                    userName.textContent = user.name;
+                }
+                
+                if (userPhone && user.phone) {
+                    userPhone.textContent = user.phone;
+                }
+            }
+            
+            // Filter elementlarini ishga tushirish
+            setupFilters();
+            
+            // Dastlabki filter natijalarini ko'rsatish
+            updateFilterMessage();
+        });
+        
+        // Bozor narxlarini yuklash (filtr qo'llanilgan)
+        function loadMarketPrices(filteredProducts = null) {
+            const container = document.getElementById('marketPricesContainer');
+            const noResults = document.getElementById('noResults');
+            
+            if (!container || !noResults) return;
+            
+            container.innerHTML = '';
+            
+            const productsToShow = filteredProducts || marketProducts;
+            
+            if (productsToShow.length === 0) {
+                container.style.display = 'none';
+                noResults.style.display = 'block';
+            } else {
+                container.style.display = 'grid';
+                noResults.style.display = 'none';
+                
+                productsToShow.forEach(product => {
+                    const priceCard = document.createElement('div');
+                    priceCard.className = 'price-card';
+                    priceCard.innerHTML = `
+                        <div class="price-header">
+                            <div class="crop-info">
+                                <div class="crop-icon ${product.type}">
+                                    <i class="${product.icon}"></i>
+                                </div>
+                                <div>
+                                    <h3>${product.name}</h3>
+                                    <span class="crop-grade">${product.grade}</span>
+                                </div>
+                            </div>
+                            <div class="price-change ${product.trend}">
+                                <i class="fas fa-arrow-${product.trend === 'up' ? 'up' : product.trend === 'down' ? 'down' : 'minus'}"></i>
+                                ${product.monthlyChange}
+                            </div>
+                        </div>
+                        <div class="price-body">
+                            <div class="price-main">
+                                <div class="price-current">${product.currentPrice}</div>
+                                <div class="price-unit">so'm/kg</div>
+                            </div>
+                            <div class="price-details">
+                                <div class="price-detail">
+                                    <span class="detail-label">O'rtacha narx:</span>
+                                    <span class="detail-value">${product.averagePrice} so'm</span>
+                                </div>
+                                <div class="price-detail">
+                                    <span class="detail-label">Maksimal:</span>
+                                    <span class="detail-value">${product.maxPrice} so'm</span>
+                                </div>
+                                <div class="price-detail">
+                                    <span class="detail-label">Haftalik o'zgarish:</span>
+                                    <span class="detail-value ${parseInt(product.weeklyChange) > 0 ? 'trend-up' : parseInt(product.weeklyChange) < 0 ? 'trend-down' : 'trend-stable'}">
+                                        ${parseInt(product.weeklyChange) > 0 ? '+' : ''}${product.weeklyChange} so'm
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="price-footer">
+                            <div class="market-info">
+                                <span><i class="fas fa-map-marker-alt"></i> ${product.market}</span>
+                                <span><i class="far fa-clock"></i> ${product.updateTime}</span>
+                            </div>
+                            <button class="btn btn-secondary btn-small" onclick="viewCropDetails(${product.id})">
+                                Batafsil
+                            </button>
+                        </div>
+                    `;
+                    
+                    container.appendChild(priceCard);
+                });
+            }
+        }
+        
+        // AI prognozlarini yuklash
+        function loadMarketForecasts() {
+            const container = document.getElementById('marketForecastContainer');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            marketForecasts.forEach(forecast => {
+                const forecastCard = document.createElement('div');
+                forecastCard.className = 'forecast-card';
+                forecastCard.innerHTML = `
+                    <div class="forecast-header">
+                        <h4>${forecast.name}</h4>
+                        <span class="forecast-period">${forecast.period}</span>
+                    </div>
+                    <div class="forecast-body">
+                        <div class="forecast-direction ${forecast.direction}">
+                            <i class="fas fa-arrow-${forecast.direction === 'up' ? 'up' : forecast.direction === 'down' ? 'down' : 'minus'}"></i>
+                            <span>${forecast.prediction}</span>
+                        </div>
+                        <div class="forecast-details">
+                            <p>${forecast.description}</p>
+                            <div class="forecast-factors">
+                                ${forecast.factors.map(factor => 
+                                    `<span class="factor ${factor.type}">${factor.text}</span>`
+                                ).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="forecast-confidence">
+                        <span>AI ishonch darajasi:</span>
+                        <span class="confidence-value ${forecast.confidence}">${forecast.confidenceValue}</span>
+                    </div>
+                `;
+                
+                container.appendChild(forecastCard);
+            });
+        }
+        
+        // Bozor narxlarini yangilash
+        function refreshMarketPrices() {
+            const refreshBtn = document.querySelector('.market-refresh .btn');
+            const originalText = refreshBtn.innerHTML;
+            
+            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Yangilanmoqda...';
+            refreshBtn.disabled = true;
+            
+            // Simulyatsiya: Narxlarni yangilash
+            setTimeout(() => {
+                // Tasodifiy narx o'zgarishlari
+                marketProducts.forEach(product => {
+                    const change = Math.floor(Math.random() * 200) - 100; // -100 dan +100 gacha
+                    const currentPrice = parseInt(product.currentPrice.replace(/,/g, ''));
+                    const newPrice = Math.max(1000, currentPrice + change);
+                    
+                    // Yangi narxni formatlash
+                    product.currentPrice = newPrice.toLocaleString();
+                    
+                    // O'rtacha narxni yangilash
+                    const avgPrice = parseInt(product.averagePrice.replace(/,/g, ''));
+                    const avgChange = Math.floor(Math.random() * 100) - 50;
+                    const newAvgPrice = Math.max(1000, avgPrice + avgChange);
+                    product.averagePrice = newAvgPrice.toLocaleString();
+                    
+                    // Oylik o'zgarishni yangilash
+                    const monthlyChangePercent = (Math.random() * 5).toFixed(1);
+                    const monthlyChangeDirection = Math.random() > 0.5 ? 'up' : Math.random() > 0.3 ? 'down' : 'stable';
+                    
+                    product.monthlyChange = monthlyChangeDirection === 'stable' ? '0.0%' : 
+                                           `${monthlyChangePercent}%`;
+                    product.trend = monthlyChangeDirection;
+                    
+                    // Haftalik o'zgarishni yangilash
+                    const weeklyChange = Math.floor(Math.random() * 300) - 150;
+                    product.weeklyChange = weeklyChange >= 0 ? `+${weeklyChange}` : `${weeklyChange}`;
+                    
+                    // Yangilangan vaqt
+                    const now = new Date();
+                    const hours = now.getHours().toString().padStart(2, '0');
+                    const minutes = now.getMinutes().toString().padStart(2, '0');
+                    product.updateTime = `Bugun, ${hours}:${minutes}`;
+                });
+                
+                // Filter qo'llanib, yangilangan narxlarni yuklash
+                filterMarketPrices();
+                
+                refreshBtn.innerHTML = originalText;
+                refreshBtn.disabled = false;
+                
+                // Yangilangan bozor tahlilini yangilash
+                updateMarketAnalysis();
+                
+                alert('Bozor narxlari yangilandi!');
+            }, 2000);
+        }
+        
+        // Bozor tahlilini yangilash
+        function updateMarketAnalysis() {
+            // Bu yerda bozor tahlilini yangilash logikasi bo'ladi
+            console.log('Bozor tahlili yangilandi');
+        }
+        
+        // Mahsulot tafsilotlarini ko'rish
+        function viewCropDetails(productId) {
+            const product = marketProducts.find(p => p.id === productId);
+            if (!product) return;
+            
+            // Modalga ma'lumotlarni yuklash
+            document.getElementById('cropModalTitle').textContent = product.name;
+            document.getElementById('cropModalContent').innerHTML = `
+                <div class="crop-details">
+                    <div class="detail-section">
+                        <h4>Narx ma'lumotlari</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Joriy narx:</span>
+                                <span class="detail-value">${product.currentPrice} so'm/kg</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">O'rtacha narx:</span>
+                                <span class="detail-value">${product.averagePrice} so'm/kg</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Haftalik o'zgarish:</span>
+                                <span class="detail-value ${parseInt(product.weeklyChange) > 0 ? 'trend-up' : parseInt(product.weeklyChange) < 0 ? 'trend-down' : 'trend-stable'}">
+                                    ${product.weeklyChange} so'm
+                                </span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Oylik trend:</span>
+                                <span class="detail-value ${product.trend === 'up' ? 'trend-up' : product.trend === 'down' ? 'trend-down' : 'trend-stable'}">
+                                    ${product.monthlyChange}
+                                </span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Maksimal narx:</span>
+                                <span class="detail-value">${product.maxPrice} so'm/kg</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Bozor:</span>
+                                <span class="detail-value">${product.market}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Yangilangan:</span>
+                                <span class="detail-value">${product.updateTime}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4>Mahsulot haqida</h4>
+                        <p>${product.description}</p>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4>Narxga ta'sir etuvchi omillar</h4>
+                        <ul class="factors-list">
+                            ${product.factors.map(factor => `<li>${factor}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4>AI tavsiyasi</h4>
+                        <div class="recommendation-card">
+                            <i class="fas fa-lightbulb"></i>
+                            <p>${product.recommendation}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-actions">
+                        <button class="btn btn-secondary" onclick="closeModal('cropDetailsModal')">
+                            Yopish
+                        </button>
+                        <button class="btn" onclick="setPriceAlert(${product.id})">
+                            <i class="fas fa-bell"></i> Ogohlantirish o'rnatish
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            openModal('cropDetailsModal');
+        }
+        
+        // Narx ogohlantirishini o'rnatish
+        function setPriceAlert(productId) {
+            const product = marketProducts.find(p => p.id === productId);
+            if (!product) return;
+            
+            const price = prompt(`"${product.name}" uchun narx ogohlantirishini o'rnating (so'm/kg):`, product.currentPrice.replace(/,/g, ''));
+            
+            if (price && !isNaN(price)) {
+                const condition = prompt('Ogohlantirish shartini tanlang:\n1. Narx dan yuqori bo\'lsa\n2. Narx dan past bo\'lsa', '1');
+                
+                if (condition === '1' || condition === '2') {
+                    const conditionText = condition === '1' ? 'yuqori' : 'past';
+                    alert(`Ogohlantirish o'rnatildi: "${product.name}" narxi ${parseInt(price).toLocaleString()} so'm dan ${conditionText} bo'lganda sizga xabar yuboriladi.`);
+                    closeModal('cropDetailsModal');
+                    
+                    // Ogohlantirishni saqlash (simulyatsiya)
+                    const alertData = {
+                        productId: productId,
+                        productName: product.name,
+                        targetPrice: parseInt(price),
+                        condition: conditionText,
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    localStorage.setItem(`agrovision_price_alert_${productId}`, JSON.stringify(alertData));
+                }
+            }
+        }
+        
+        // Trend chartni yangilash
+        function updateTrendChart() {
+            const periodSelect = document.getElementById('trendPeriod');
+            const periodText = document.getElementById('trendPeriodText');
+            const trendChart = document.getElementById('trendChart');
+            
+            if (!periodSelect || !periodText || !trendChart) return;
+            
+            const period = periodSelect.value;
+            let periodLabel = '';
+            
+            switch(period) {
+                case 'week':
+                    periodLabel = '1 hafta';
+                    break;
+                case 'month':
+                    periodLabel = '1 oy';
+                    break;
+                case '3months':
+                    periodLabel = '3 oy';
+                    break;
+                case 'year':
+                    periodLabel = '1 yil';
+                    break;
+                default:
+                    periodLabel = '1 oy';
+            }
+            
+            periodText.textContent = periodLabel;
+            
+            // Chartni yangilash (simulyatsiya)
+            const points = trendChart.querySelectorAll('.trend-point');
+            points.forEach(point => {
+                const randomBottom = Math.floor(Math.random() * 70) + 20; // 20% dan 90% gacha
+                point.style.bottom = `${randomBottom}%`;
+            });
+        }
+        
+        // Hisobot yuklab olish
+        function downloadReport() {
+            const periodSelect = document.getElementById('trendPeriod');
+            const period = periodSelect ? periodSelect.value : 'month';
+            let periodLabel = '';
+            
+            switch(period) {
+                case 'week':
+                    periodLabel = '1 hafta';
+                    break;
+                case 'month':
+                    periodLabel = '1 oy';
+                    break;
+                case '3months':
+                    periodLabel = '3 oy';
+                    break;
+                case 'year':
+                    periodLabel = '1 yil';
+                    break;
+                default:
+                    periodLabel = '1 oy';
+            }
+            
+            // Simulyatsiya: Hisobot yaratish
+            alert(`${periodLabel}lik bozor hisoboti yuklab olinmoqda...`);
+            
+            setTimeout(() => {
+                // Fayl yuklab olish simulyatsiyasi
+                const reportData = {
+                    title: `Bozor narxlari hisoboti - ${periodLabel}`,
+                    generatedAt: new Date().toISOString(),
+                    period: periodLabel,
+                    products: marketProducts,
+                    analysis: "Paxta narxi o'sishda davom etmoqda, bug'doy narxi barqaror, sabzavotlar mavsumiy o'zgarishlarni boshdan kechirmoqda."
+                };
+                
+                const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `bozor_narxlari_hisoboti_${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                alert('Hisobot muvaffaqiyatli yuklab olindi!');
+            }, 1500);
+        }
+        
+        // Prognoz hisobotini yuklab olish
+        function downloadForecastReport() {
+            // Simulyatsiya: Prognoz hisoboti yaratish
+            alert('AI bozor prognozi hisoboti yuklab olinmoqda...');
+            
+            setTimeout(() => {
+                // Fayl yuklab olish simulyatsiyasi
+                const forecastReport = {
+                    title: "AI Bozor Prognozi Hisoboti",
+                    generatedAt: new Date().toISOString(),
+                    forecasts: marketForecasts,
+                    summary: "AI tahliliga ko'ra, paxta narxi o'sishda davom etadi, bug'doy narxi barqaror, kartoshka narxi esa mavsumiy talabga ko'ra o'zgaradi."
+                };
+                
+                const blob = new Blob([JSON.stringify(forecastReport, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ai_bozor_prognozi_${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                alert('Prognoz hisoboti muvaffaqiyatli yuklab olindi!');
+            }, 1500);
+        }
+        
+        // Bozor narxlarini filtrlash
+        function filterMarketPrices() {
+            const regionSelect = document.getElementById('marketRegion');
+            const categorySelect = document.getElementById('marketCategory');
+            
+            if (!regionSelect || !categorySelect) return;
+            
+            const region = regionSelect.value;
+            const category = categorySelect.value;
+            
+            // Filtrlash logikasi
+            let filteredProducts = marketProducts;
+            
+            // Viloyat bo'yicha filtr
+            if (region !== 'all') {
+                filteredProducts = filteredProducts.filter(product => product.region === region);
+            }
+            
+            // Kategoriya bo'yicha filtr
+            if (category !== 'all') {
+                filteredProducts = filteredProducts.filter(product => product.category === category);
+            }
+            
+            // Filtrlangan mahsulotlarni yuklash
+            loadMarketPrices(filteredProducts);
+            
+            // Filter natijalarini yangilash
+            updateFilterMessage();
+            
+            // Filter natijalarini ko'rsatish
+            showFilterResults();
+        }
+        
+        // Filter natijalarini yangilash
+        function updateFilterMessage() {
+            const regionSelect = document.getElementById('marketRegion');
+            const categorySelect = document.getElementById('marketCategory');
+            const filterMessage = document.getElementById('filterMessage');
+            const filterResults = document.getElementById('filterResults');
+            
+            if (!regionSelect || !categorySelect || !filterMessage || !filterResults) return;
+            
+            const region = regionSelect.value;
+            const category = categorySelect.value;
+            
+            let message = '';
+            
+            if (region === 'all' && category === 'all') {
+                // Filtrlarni tozalash
+                filterResults.style.display = 'none';
+                return;
+            } else {
+                filterResults.style.display = 'flex';
+            }
+            
+            // Region nomini olish
+            let regionName = '';
+            if (region !== 'all') {
+                const regionOption = regionSelect.querySelector(`option[value="${region}"]`);
+                regionName = regionOption ? regionOption.textContent : region;
+            }
+            
+            // Kategoriya nomini olish
+            let categoryName = '';
+            if (category !== 'all') {
+                const categoryOption = categorySelect.querySelector(`option[value="${category}"]`);
+                categoryName = categoryOption ? categoryOption.textContent : category;
+            }
+            
+            // Xabar tuzish
+            if (region !== 'all' && category !== 'all') {
+                message = `${regionName} viloyati, ${categoryName} kategoriyasi`;
+            } else if (region !== 'all') {
+                message = `${regionName} viloyati`;
+            } else if (category !== 'all') {
+                message = `${categoryName} kategoriyasi`;
+            }
+            
+            filterMessage.textContent = `Filter: ${message}`;
+        }
+        
+        // Filter natijalarini ko'rsatish
+        function showFilterResults() {
+            const regionSelect = document.getElementById('marketRegion');
+            const categorySelect = document.getElementById('marketCategory');
+            
+            if (!regionSelect || !categorySelect) return;
+            
+            const region = regionSelect.value;
+            const category = categorySelect.value;
+            
+            // Agar hech qanday filter qo'llanilmagan bo'lsa
+            if (region === 'all' && category === 'all') {
+                const filterResults = document.getElementById('filterResults');
+                if (filterResults) {
+                    filterResults.style.display = 'none';
+                }
+            }
+        }
+        
+        // Filterlarni tozalash
+        function clearFilters() {
+            const regionSelect = document.getElementById('marketRegion');
+            const categorySelect = document.getElementById('marketCategory');
+            const filterResults = document.getElementById('filterResults');
+            
+            if (regionSelect) regionSelect.value = 'all';
+            if (categorySelect) categorySelect.value = 'all';
+            if (filterResults) filterResults.style.display = 'none';
+            
+            // Barcha mahsulotlarni ko'rsatish
+            loadMarketPrices();
+        }
+        
+        // Filter elementlarini ishga tushirish
+        function setupFilters() {
+            const regionSelect = document.getElementById('marketRegion');
+            const categorySelect = document.getElementById('marketCategory');
+            const trendPeriodSelect = document.getElementById('trendPeriod');
+            
+            if (regionSelect) {
+                regionSelect.addEventListener('change', filterMarketPrices);
+            }
+            
+            if (categorySelect) {
+                categorySelect.addEventListener('change', filterMarketPrices);
+            }
+            
+            if (trendPeriodSelect) {
+                trendPeriodSelect.addEventListener('change', updateTrendChart);
+            }
+        }
+        
+        // Modalni ochish funksiyasi
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+        }
+        
+        // Modalni yopish funksiyasi
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        }
+        
+        // Tashqariga bosilganda modaldan chiqish
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        }
+        
+        // Escape tugmasi bosilganda modaldan chiqish
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const modals = document.querySelectorAll('.modal');
+                modals.forEach(modal => {
+                    if (modal.style.display === 'flex') {
+                        modal.style.display = 'none';
+                        document.body.style.overflow = 'auto';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

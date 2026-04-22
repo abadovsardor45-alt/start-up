@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O'g'it hisobi | AgroVision</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Scroll to top tugmasi */
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(26, 92, 54, 0.3);
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+        
+        .scroll-top-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(26, 92, 54, 0.4);
+            background: linear-gradient(135deg, var(--dark-color), var(--primary-color));
+        }
+        
+        .scroll-top-btn.show {
+            display: flex;
+            animation: fadeInUp 0.3s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Fertilizer Calculator Section */
+        .calculator-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .calculator-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .calculator-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 12px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(26, 92, 54, 0.2);
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, rgba(26, 92, 54, 0.05), rgba(46, 139, 87, 0.05));
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(26, 92, 54, 0.2);
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 500;
+            color: var(--text-color);
+        }
+        
+        .result-value {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+        
+        .result-value span {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        /* Fertilizer Recommendations */
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .rec-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .rec-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .rec-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .rec-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .rec-header h4 {
+            margin: 0;
+            color: var(--text-color);
+            font-size: 1.1rem;
+        }
+        
+        .rec-content p {
+            color: var(--text-light);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .rec-details {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .rec-detail {
+            text-align: center;
+        }
+        
+        .rec-detail .value {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+        
+        .rec-detail .label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        
+        /* Usage History */
+        .history-table {
+            overflow-x: auto;
+        }
+        
+        .history-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .history-table th, .history-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .history-table th {
+            background-color: var(--light-color);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .history-table tr:hover {
+            background-color: rgba(26, 92, 54, 0.05);
+        }
+        
+        .badge-success {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        /* AI Status */
+        .ai-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background-color: rgba(76, 175, 80, 0.1);
+            border-radius: 25px;
+            font-size: 0.9rem;
+            color: #4caf50;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #4caf50;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .calculator-section {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .recommendations-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .scroll-top-btn {
+                bottom: 20px;
+                right: 20px;
+                width: 45px;
+                height: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Scroll to top tugmasi -->
+    <button class="scroll-top-btn" id="scrollTopBtn">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+    
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div>
+                        <h1>Agro<span>Vision</span></h1>
+                        <p class="tagline">Aqlli Fermer</p>
+                    </div>
+                </div>
+                
+                <div class="farm-info">
+                    <div class="farm-name">Abror Farm</div>
+                    <div class="farm-location">Farg'ona viloyati</div>
+                    <div class="farm-progress">
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 65%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>Ekin holati</span>
+                            <span class="progress-percent">65%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-menu">
+                <div class="nav-item" data-page="dashboard.html">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-page="dalalarim.html">
+                    <i class="fas fa-tractor"></i>
+                    <span>Mening dalalarim</span>
+                </div>
+                <div class="nav-item" data-page="sensorlar.html">
+                    <i class="fas fa-microchip"></i>
+                    <span>Sensorlar</span>
+                    <span class="badge">5</span>
+                </div>
+                <div class="nav-item" data-page="ai-ekin-doktori.html">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Ekin Doktori</span>
+                    <span class="badge">Yangi</span>
+                </div>
+                <div class="nav-item" data-page="ai-tavsiyalari.html">
+                    <i class="fas fa-brain"></i>
+                    <span>AI Tavsiyalari</span>
+                </div>
+                <div class="nav-item" data-page="ob-havo.html">
+                    <i class="fas fa-cloud-sun"></i>
+                    <span>Ob-havo</span>
+                </div>
+                <div class="nav-item" data-page="tahlillar.html">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Tahlillar</span>
+                </div>
+                <div class="nav-item" data-page="bozor-narxlari.html">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>Bozor narxlari</span>
+                </div>
+                <div class="nav-item" data-page="sug-orish.html">
+                    <i class="fas fa-tint"></i>
+                    <span>Aqlli Sug'orish</span>
+                </div>
+                <div class="nav-item active" data-page="ogit-hisobi.html">
+                    <i class="fas fa-flask"></i>
+                    <span>O'g'it hisobi</span>
+                </div>
+                <div class="nav-item" data-page="sozlamalar.html">
+                    <i class="fas fa-cog"></i>
+                    <span>Sozlamalar</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Chiqish</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Asosiy kontent -->
+        <div class="main-content">
+            <div class="header">
+                <h1>O'g'it hisobi</h1>
+                <div class="header-actions">
+                    <div class="user-info">
+                        <div class="avatar"></div>
+                        <div>
+                            <div class="user-name">Foydalanuvchi</div>
+                            <div class="user-phone">+998901234567</div>
+                        </div>
+                    </div>
+                    <div class="ai-status">
+                        <span class="status-indicator"></span>
+                        <span>AI tizim faol</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- O'g'it kalkulyatori -->
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">O'g'it kalkulyatori</h2>
+                    <p class="page-subtitle">Ekin turi va maydon asosida kerakli o'g'it miqdorini hisoblang</p>
+                </div>
+                
+                <div class="calculator-section">
+                    <div class="calculator-card">
+                        <h3><i class="fas fa-calculator"></i> Hisoblash</h3>
+                        <div class="form-group">
+                            <label for="cropType">Ekin turi</label>
+                            <select id="cropType">
+                                <option value="cotton">Paxta</option>
+                                <option value="wheat">Bug'doy</option>
+                                <option value="corn">Makka jo'xori</option>
+                                <option value="potato">Kartoshka</option>
+                                <option value="vegetable">Sabzavotlar</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fieldArea">Dala maydoni (gektar)</label>
+                            <input type="number" id="fieldArea" value="1" min="0.1" step="0.1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="soilType">Tuproq turi</label>
+                            <select id="soilType">
+                                <option value="clay">Gilli tuproq</option>
+                                <option value="loam">Qumoqli tuproq</option>
+                                <option value="sandy">Qumli tuproq</option>
+                            </select>
+                        </div>
+                        
+                        <button class="btn" onclick="calculateFertilizer()">
+                            <i class="fas fa-calculator"></i> Hisoblash
+                        </button>
+                        
+                        <div class="result-box" id="calculationResult">
+                            <div class="result-item">
+                                <span class="result-label">Azot (N) kerak:</span>
+                                <span class="result-value" id="nitrogenResult">0 <span>kg</span></span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Fosfor (P) kerak:</span>
+                                <span class="result-value" id="phosphorusResult">0 <span>kg</span></span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Kaliy (K) kerak:</span>
+                                <span class="result-value" id="potassiumResult">0 <span>kg</span></span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Umumiy o'g'it miqdori:</span>
+                                <span class="result-value" id="totalResult">0 <span>kg</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="calculator-card">
+                        <h3><i class="fas fa-chart-line"></i> Narx hisobi</h3>
+                        <div class="form-group">
+                            <label for="nitrogenPrice">Azot narxi (so'm/kg)</label>
+                            <input type="number" id="nitrogenPrice" value="12000" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="phosphorusPrice">Fosfor narxi (so'm/kg)</label>
+                            <input type="number" id="phosphorusPrice" value="15000" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="potassiumPrice">Kaliy narxi (so'm/kg)</label>
+                            <input type="number" id="potassiumPrice" value="18000" min="0">
+                        </div>
+                        
+                        <button class="btn" onclick="calculateCost()">
+                            <i class="fas fa-money-bill-wave"></i> Xarajatni hisoblash
+                        </button>
+                        
+                        <div class="result-box" id="costResult">
+                            <div class="result-item">
+                                <span class="result-label">Azot xarajati:</span>
+                                <span class="result-value" id="nitrogenCost">0 <span>so'm</span></span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Fosfor xarajati:</span>
+                                <span class="result-value" id="phosphorusCost">0 <span>so'm</span></span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Kaliy xarajati:</span>
+                                <span class="result-value" id="potassiumCost">0 <span>so'm</span></span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Umumiy xarajat:</span>
+                                <span class="result-value" id="totalCost">0 <span>so'm</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI Tavsiyalari -->
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">AI Tavsiyalari</h2>
+                </div>
+                
+                <div class="recommendations-grid" id="recommendationsGrid">
+                    <div class="rec-card">
+                        <div class="rec-header">
+                            <div class="rec-icon">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <h4>Paxta dalasi #1</h4>
+                        </div>
+                        <div class="rec-content">
+                            <p>Tuproq tahliliga ko'ra azot yetishmovchiligi aniqlandi. O'sishni yaxshilash uchun azotli o'g'it qo'shish tavsiya etiladi.</p>
+                            <div class="rec-details">
+                                <div class="rec-detail">
+                                    <div class="value">45 kg/ga</div>
+                                    <div class="label">Azot</div>
+                                </div>
+                                <div class="rec-detail">
+                                    <div class="value">25 kg/ga</div>
+                                    <div class="label">Fosfor</div>
+                                </div>
+                                <div class="rec-detail">
+                                    <div class="value">30 kg/ga</div>
+                                    <div class="label">Kaliy</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="rec-card">
+                        <div class="rec-header">
+                            <div class="rec-icon">
+                                <i class="fas fa-wheat-alt"></i>
+                            </div>
+                            <h4>Bug'doy dalasi #2</h4>
+                        </div>
+                        <div class="rec-content">
+                            <p>Fosfor darajasi optimal darajadan past. Hosildorlikni oshirish uchun fosforli o'g'it qo'shish kerak.</p>
+                            <div class="rec-details">
+                                <div class="rec-detail">
+                                    <div class="value">35 kg/ga</div>
+                                    <div class="label">Azot</div>
+                                </div>
+                                <div class="rec-detail">
+                                    <div class="value">40 kg/ga</div>
+                                    <div class="label">Fosfor</div>
+                                </div>
+                                <div class="rec-detail">
+                                    <div class="value">25 kg/ga</div>
+                                    <div class="label">Kaliy</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="rec-card">
+                        <div class="rec-header">
+                            <div class="rec-icon">
+                                <i class="fas fa-carrot"></i>
+                            </div>
+                            <h4>Sabzavot dalasi #3</h4>
+                        </div>
+                        <div class="rec-content">
+                            <p>Organik o'g'itlar bilan birgalikda kaliyli o'g'it qo'shish tavsiya etiladi. Hosil sifatini yaxshilaydi.</p>
+                            <div class="rec-details">
+                                <div class="rec-detail">
+                                    <div class="value">30 kg/ga</div>
+                                    <div class="label">Azot</div>
+                                </div>
+                                <div class="rec-detail">
+                                    <div class="value">20 kg/ga</div>
+                                    <div class="label">Fosfor</div>
+                                </div>
+                                <div class="rec-detail">
+                                    <div class="value">45 kg/ga</div>
+                                    <div class="label">Kaliy</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- O'g'it qo'llash tarixi -->
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">O'g'it qo'llash tarixi</h2>
+                    <button class="btn btn-secondary" onclick="downloadHistoryReport()">
+                        <i class="fas fa-download"></i> Hisobot yuklash
+                    </button>
+                </div>
+                
+                <div class="history-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sana</th>
+                                <th>Dala</th>
+                                <th>Azot (kg)</th>
+                                <th>Fosfor (kg)</th>
+                                <th>Kaliy (kg)</th>
+                                <th>Holat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>15.06.2024</td>
+                                <td>Paxta dalasi #1</td>
+                                <td>120</td>
+                                <td>80</td>
+                                <td>90</td>
+                                <td><span class="badge-success">Qo'llanildi</span></td>
+                            </tr>
+                            <tr>
+                                <td>01.06.2024</td>
+                                <td>Bug'doy dalasi #2</td>
+                                <td>100</td>
+                                <td>110</td>
+                                <td>70</td>
+                                <td><span class="badge-success">Qo'llanildi</span></td>
+                            </tr>
+                            <tr>
+                                <td>20.05.2024</td>
+                                <td>Sabzavot dalasi #3</td>
+                                <td>75</td>
+                                <td>50</td>
+                                <td>100</td>
+                                <td><span class="badge-success">Qo'llanildi</span></td>
+                            </tr>
+                            <tr>
+                                <td>10.05.2024</td>
+                                <td>Paxta dalasi #4</td>
+                                <td>95</td>
+                                <td>70</td>
+                                <td>85</td>
+                                <td><span class="badge-success">Qo'llanildi</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // O'g'it hisoblash formulalari
+        const fertilizerRates = {
+            cotton: { nitrogen: 180, phosphorus: 100, potassium: 120 },
+            wheat: { nitrogen: 140, phosphorus: 80, potassium: 90 },
+            corn: { nitrogen: 200, phosphorus: 110, potassium: 130 },
+            potato: { nitrogen: 150, phosphorus: 120, potassium: 180 },
+            vegetable: { nitrogen: 120, phosphorus: 90, potassium: 150 }
+        };
+        
+        const soilFactors = {
+            clay: { nitrogen: 0.9, phosphorus: 0.95, potassium: 0.9 },
+            loam: { nitrogen: 1, phosphorus: 1, potassium: 1 },
+            sandy: { nitrogen: 1.2, phosphorus: 1.1, potassium: 1.15 }
+        };
+        
+        let currentFertilizer = { nitrogen: 0, phosphorus: 0, potassium: 0 };
+        
+        // O'g'it miqdorini hisoblash
+        function calculateFertilizer() {
+            const crop = document.getElementById('cropType').value;
+            const area = parseFloat(document.getElementById('fieldArea').value) || 0;
+            const soil = document.getElementById('soilType').value;
+            
+            if (area <= 0) {
+                alert('Iltimos, to\'g\'ri maydon qiymatini kiriting!');
+                return;
+            }
+            
+            const baseRates = fertilizerRates[crop];
+            const soilFactor = soilFactors[soil];
+            
+            currentFertilizer.nitrogen = baseRates.nitrogen * area * soilFactor.nitrogen;
+            currentFertilizer.phosphorus = baseRates.phosphorus * area * soilFactor.phosphorus;
+            currentFertilizer.potassium = baseRates.potassium * area * soilFactor.potassium;
+            
+            document.getElementById('nitrogenResult').innerHTML = Math.round(currentFertilizer.nitrogen) + ' <span>kg</span>';
+            document.getElementById('phosphorusResult').innerHTML = Math.round(currentFertilizer.phosphorus) + ' <span>kg</span>';
+            document.getElementById('potassiumResult').innerHTML = Math.round(currentFertilizer.potassium) + ' <span>kg</span>';
+            document.getElementById('totalResult').innerHTML = Math.round(currentFertilizer.nitrogen + currentFertilizer.phosphorus + currentFertilizer.potassium) + ' <span>kg</span>';
+            
+            // Narx hisobini ham yangilash
+            calculateCost();
+        }
+        
+        // Xarajatni hisoblash
+        function calculateCost() {
+            const nPrice = parseFloat(document.getElementById('nitrogenPrice').value) || 0;
+            const pPrice = parseFloat(document.getElementById('phosphorusPrice').value) || 0;
+            const kPrice = parseFloat(document.getElementById('potassiumPrice').value) || 0;
+            
+            const nCost = currentFertilizer.nitrogen * nPrice;
+            const pCost = currentFertilizer.phosphorus * pPrice;
+            const kCost = currentFertilizer.potassium * kPrice;
+            const total = nCost + pCost + kCost;
+            
+            document.getElementById('nitrogenCost').innerHTML = formatNumber(nCost) + ' <span>so\'m</span>';
+            document.getElementById('phosphorusCost').innerHTML = formatNumber(pCost) + ' <span>so\'m</span>';
+            document.getElementById('potassiumCost').innerHTML = formatNumber(kCost) + ' <span>so\'m</span>';
+            document.getElementById('totalCost').innerHTML = formatNumber(total) + ' <span>so\'m</span>';
+        }
+        
+        function formatNumber(num) {
+            return Math.round(num).toLocaleString('uz-UZ');
+        }
+        
+        // Hisobot yuklash
+        function downloadHistoryReport() {
+            alert('O\'g\'it qo\'llash tarixi hisoboti yuklanmoqda...');
+            
+            setTimeout(() => {
+                const reportData = {
+                    title: "O'g'it qo'llash tarixi hisoboti",
+                    date: new Date().toLocaleDateString('uz-UZ'),
+                    records: [
+                        { date: "15.06.2024", field: "Paxta dalasi #1", nitrogen: 120, phosphorus: 80, potassium: 90 },
+                        { date: "01.06.2024", field: "Bug'doy dalasi #2", nitrogen: 100, phosphorus: 110, potassium: 70 },
+                        { date: "20.05.2024", field: "Sabzavot dalasi #3", nitrogen: 75, phosphorus: 50, potassium: 100 }
+                    ]
+                };
+                
+                const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ogit_hisoboti_${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                alert('Hisobot muvaffaqiyatli yuklandi!');
+            }, 1500);
+        }
+        
+        // DOM yuklanganda
+        document.addEventListener('DOMContentLoaded', function() {
+            // Scroll to top tugmasi
+            const scrollTopBtn = document.getElementById('scrollTopBtn');
+            window.addEventListener('scroll', function() {
+                if (window.pageYOffset > 300) {
+                    scrollTopBtn.classList.add('show');
+                } else {
+                    scrollTopBtn.classList.remove('show');
+                }
+            });
+            scrollTopBtn.addEventListener('click', function() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            
+            // Foydalanuvchi ma'lumotlarini yuklash
+            const userData = localStorage.getItem('agrovision_user');
+            if (userData) {
+                try {
+                    const user = JSON.parse(userData);
+                    const avatar = document.querySelector('.avatar');
+                    const userName = document.querySelector('.user-name');
+                    const userPhone = document.querySelector('.user-phone');
+                    
+                    if (avatar && user.name) avatar.textContent = user.name.charAt(0).toUpperCase();
+                    if (userName && user.name) userName.textContent = user.name;
+                    if (userPhone && user.phone) userPhone.textContent = user.phone;
+                } catch (error) {
+                    console.error('Xatolik:', error);
+                }
+            }
+            
+            // Boshlang'ich hisoblash
+            calculateFertilizer();
+            
+            // Sidebar navigatsiya
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const page = this.getAttribute('data-page');
+                    if (page && !this.classList.contains('active')) {
+                        window.location.href = page;
+                    }
+                });
+            });
+            
+            // Logout
+            const logoutBtn = document.querySelector('.logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function() {
+                    if (confirm('Hisobingizdan chiqishni istaysizmi?')) {
+                        localStorage.removeItem('agrovision_user');
+                        window.location.href = 'index.html';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

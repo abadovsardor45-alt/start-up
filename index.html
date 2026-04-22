@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroVision | Aqlli Fermer</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="left-side">
+            <div class="logo">
+                <i class="fas fa-seedling"></i>
+                <div>
+                    <h1>Agro<span>Vision</span></h1>
+                    <p class="tagline">Aqlli Fermer Platformasi</p>
+                </div>
+            </div>
+            
+            <h2>Qishloq xo'jaligingizni raqamlashtiring</h2>
+            <p>Sun'iy intellekt asosida ekinlaringizni monitoring qiling, aqlli sug'orish va ekin kasalliklarini aniqlash imkoniyatlaridan foydalaning.</p>
+            
+            <div class="features">
+                <div class="feature">
+                    <i class="fas fa-brain"></i>
+                    <span>AI asosida ekin tahlili</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-tint"></i>
+                    <span>Aqlli sug'orish tizimi</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Bozor narxlari monitoringi</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-robot"></i>
+                    <span>Avtomatik og'it hisobi</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="right-side">
+            <h2>Hisob yaratish</h2>
+            <p>Telefon raqamingizni kiriting va platformamizdan foydalanishni boshlang</p>
+            
+            <form id="registrationForm">
+                <div class="form-group">
+                    <label for="phone">Telefon raqami</label>
+                    <div class="phone-input-wrapper">
+                        <div class="flag">
+                            <img src="https://flagcdn.com/w20/uz.png" alt="Uzbekistan flag">
+                            <span>+998</span>
+                        </div>
+                        <input type="text" 
+                               id="phone" 
+                               placeholder="XX XXX XX XX" 
+                               required 
+                               pattern="[0-9\s]{11}" 
+                               title="Telefon raqamini kiriting (masalan: 90 123 45 67)"
+                               maxlength="11"
+                               inputmode="numeric">
+                    </div>
+                    <div class="phone-hint">Raqam avtomatik ravishda formatlanadi: XX XXX XX XX</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="name">Ism (ixtiyoriy)</label>
+                    <input type="text" id="name" placeholder="Ismingizni kiriting">
+                </div>
+                
+                <div class="form-group">
+                    <label for="region">Viloyat (ixtiyoriy)</label>
+                    <select id="region">
+                        <option value="">Viloyatingizni tanlang</option>
+                        <option value="toshkent">Toshkent</option>
+                        <option value="andijon">Andijon</option>
+                        <option value="fargona">Farg'ona</option>
+                        <option value="namangan">Namangan</option>
+                        <option value="samarqand">Samarqand</option>
+                        <option value="buxoro">Buxoro</option>
+                        <option value="navoiy">Navoiy</option>
+                        <option value="qashqadaryo">Qashqadaryo</option>
+                        <option value="surxondaryo">Surxondaryo</option>
+                        <option value="jizzax">Jizzax</option>
+                        <option value="sirdaryo">Sirdaryo</option>
+                        <option value="xorazm">Xorazm</option>
+                        <option value="qoraqalpogiston">Qoraqalpog'iston</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn">Ro'yxatdan o'tish</button>
+            </form>
+            
+            <div class="login-link">
+                <p>Hisobingiz bormi? <a href="#" id="loginLink">Kirish</a></p>
+            </div>
+            
+            <div class="terms">
+                <p>Ro'yxatdan o'tish orqali siz <a href="#">Foydalanish shartlari</a> va <a href="#">Maxfiylik siyosati</a> bilan rozilik bildirasiz</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Verifikatsiya kodi modal oynasi -->
+    <div id="verificationModal" class="modal">
+        <div class="modal-content verification-modal">
+            <div class="modal-header">
+                <h3 style="color: var(--primary-color);">Tasdiqlash kodi</h3>
+                <span class="close-modal" onclick="closeModal('verificationModal')">&times;</span>
+            </div>
+            
+            <div class="verification-message">
+                <p>Telefon raqamingizga 6 xonali tasdiqlash kodi yuborildi.</p>
+                <p id="verificationPhoneNumber" style="font-weight: 600; margin: 10px 0;"></p>
+            </div>
+            
+            <form id="verificationForm">
+                <div class="verification-code-inputs">
+                    <input type="text" maxlength="1" data-index="0" inputmode="numeric">
+                    <input type="text" maxlength="1" data-index="1" inputmode="numeric">
+                    <input type="text" maxlength="1" data-index="2" inputmode="numeric">
+                    <input type="text" maxlength="1" data-index="3" inputmode="numeric">
+                    <input type="text" maxlength="1" data-index="4" inputmode="numeric">
+                    <input type="text" maxlength="1" data-index="5" inputmode="numeric">
+                </div>
+                
+                <input type="hidden" id="verificationCode">
+                
+                <p class="code-hint" id="codeHint">Kod: <span id="generatedCode"></span></p>
+                
+                <div class="resend-code">
+                    <button type="button" class="resend-btn" onclick="resendVerificationCode()" id="resendBtn">
+                        Kodni qayta yuborish
+                    </button>
+                    <span class="countdown-timer" id="countdownTimer">60</span>
+                </div>
+                
+                <button type="submit" class="btn" style="width: 100%;">Tasdiqlash</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>

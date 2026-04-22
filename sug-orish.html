@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aqlli Sug'orish | AgroVision</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Asosiy CSS tuzatishlari */
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background-color: rgba(76, 175, 80, 0.1);
+            border-radius: 25px;
+            font-size: 0.9rem;
+            color: #4caf50;
+        }
+        
+        /* Sug'orish status kartalari - ENDI 3 GA */
+        .irrigation-status {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+        
+        .status-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #eee;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 350px;
+        }
+        
+        .status-card.irrigating {
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0 20px rgba(26, 92, 54, 0.3);
+        }
+        
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            width: 100%;
+        }
+        
+        .status-header h3 {
+            margin: 0;
+            color: var(--text-color);
+            font-size: 1.2rem;
+            line-height: 1.4;
+            max-width: 65%;
+            word-break: break-word;
+        }
+        
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .status-badge.active {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+        }
+        
+        .status-badge.warning {
+            background-color: rgba(255, 152, 0, 0.1);
+            color: #ff9800;
+        }
+        
+        .status-badge.error {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+        }
+        
+        .status-badge.irrigating {
+            background-color: rgba(33, 150, 243, 0.1);
+            color: #2196f3;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+        
+        .status-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex: 1;
+        }
+        
+        /* Status metrikalari - ENDI 3 TA USTUN */
+        .status-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        
+        .metric {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 70px;
+        }
+        
+        .metric-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        .metric-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .metric-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-color);
+            line-height: 1.2;
+            margin-bottom: 2px;
+            word-break: break-all;
+        }
+        
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            line-height: 1.2;
+            word-break: break-word;
+        }
+        
+        .status-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: auto;
+        }
+        
+        .irrigation-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .btn-control {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            background-color: var(--light-color);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            min-height: 70px;
+            text-align: center;
+        }
+        
+        .btn-control:hover:not(:disabled) {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .btn-control:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .btn-control.stop {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+        }
+        
+        .btn-control.stop:hover:not(:disabled) {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .btn-control i {
+            font-size: 1.2rem;
+        }
+        
+        .next-irrigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background-color: var(--light-color);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+        }
+        
+        .next-time {
+            font-weight: 600;
+            color: var(--primary-color);
+            text-align: right;
+            max-width: 60%;
+            word-break: break-word;
+        }
+        
+        .next-time.urgent {
+            color: #f44336;
+            animation: pulse 1.5s infinite;
+        }
+        
+        /* Suv sarfi statistikasi - ENDI 3 GA */
+        .water-usage {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .usage-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .usage-stats .stat-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            min-height: 150px;
+        }
+        
+        .usage-stats .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+        }
+        
+        .usage-stats .stat-content {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .usage-stats .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 5px;
+            line-height: 1.2;
+            word-break: break-all;
+        }
+        
+        .usage-stats .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+        
+        .usage-stats .stat-trend {
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .usage-stats .stat-trend.up {
+            color: #4caf50;
+        }
+        
+        .usage-stats .stat-trend.down {
+            color: #f44336;
+        }
+        
+        /* Grafik */
+        .usage-chart {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .usage-chart .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .usage-chart .chart-header h4 {
+            margin: 0;
+            color: var(--text-color);
+            font-size: 1.2rem;
+        }
+        
+        .usage-chart .chart-legend {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .usage-chart .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        
+        .usage-chart .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        
+        .usage-chart .chart-container {
+            height: 300px;
+            overflow-x: auto;
+        }
+        
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            height: 100%;
+            gap: 15px;
+            padding: 0 20px;
+            min-width: 600px;
+        }
+        
+        .chart-bar-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            gap: 5px;
+            min-width: 60px;
+        }
+        
+        .usage-chart .chart-bar {
+            width: 100%;
+            border-radius: 5px 5px 0 0;
+            min-height: 10px;
+        }
+        
+        .bar-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 10px;
+            text-align: center;
+            word-break: break-word;
+        }
+        
+        /* AI rejalari - ENDI 3 GA */
+        .irrigation-plans {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .plan-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            min-height: 350px;
+        }
+        
+        .plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .plan-header h4 {
+            margin: 0;
+            color: var(--text-color);
+            font-size: 1.1rem;
+            max-width: 65%;
+            word-break: break-word;
+        }
+        
+        .plan-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .plan-status.active {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+        }
+        
+        .plan-status.pending {
+            background-color: rgba(255, 152, 0, 0.1);
+            color: #ff9800;
+        }
+        
+        .plan-status.inactive {
+            background-color: rgba(158, 158, 158, 0.1);
+            color: #9e9e9e;
+        }
+        
+        .plan-content {
+            margin-bottom: 20px;
+            flex: 1;
+        }
+        
+        .plan-schedule {
+            margin-bottom: 20px;
+        }
+        
+        .schedule-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: var(--light-color);
+            border-radius: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .schedule-time, .schedule-duration {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+        
+        .plan-conditions h5 {
+            margin: 0 0 10px 0;
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+        
+        .plan-conditions ul {
+            margin: 0;
+            padding-left: 20px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .plan-conditions li {
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+        
+        .plan-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .plan-actions .btn {
+            flex: 1;
+            padding: 10px 15px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        /* Filter va boshqalar */
+        .time-filter select {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: white;
+            font-size: 0.9rem;
+            min-width: 150px;
+        }
+        
+        .range-input {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .range-input input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background-color: var(--light-color);
+            outline: none;
+        }
+        
+        .range-value {
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        /* Sug'orish jarayoni ko'rsatgichi */
+        .irrigation-progress {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            z-index: 1000;
+            border: 2px solid var(--primary-color);
+            display: none;
+        }
+        
+        .irrigation-progress.show {
+            display: block;
+            animation: slideInUp 0.3s ease;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .progress-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .progress-content h4 {
+            margin: 0 0 10px 0;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            line-height: 1.3;
+        }
+        
+        .progress-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .progress-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .progress-stat .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-right: 10px;
+        }
+        
+        .progress-stat .stat-value {
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 0.9rem;
+            text-align: right;
+            min-width: 60px;
+        }
+        
+        .progress-bar-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .progress-bar-container .progress-bar {
+            flex: 1;
+            height: 8px;
+            background-color: var(--light-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-bar-container .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transition: width 0.3s ease;
+        }
+        
+        .progress-bar-container .progress-percent {
+            font-weight: 600;
+            color: var(--primary-color);
+            min-width: 40px;
+            text-align: right;
+        }
+        
+        .stop-btn {
+            width: 100%;
+            background-color: #f44336;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .stop-btn:hover {
+            background-color: #d32f2f;
+        }
+        
+        /* Sug'orish natijasi */
+        .irrigation-result {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .result-icon {
+            font-size: 4rem;
+            color: #4caf50;
+            margin-bottom: 20px;
+        }
+        
+        .result-details h4 {
+            margin: 0 0 20px 0;
+            color: var(--text-color);
+            font-size: 1.2rem;
+        }
+        
+        .result-stats {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .result-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .result-stat:last-child {
+            border-bottom: none;
+        }
+        
+        .result-stat .stat-label {
+            font-weight: 500;
+            color: var(--text-color);
+            text-align: left;
+        }
+        
+        .result-stat .stat-value {
+            font-weight: 600;
+            color: var(--primary-color);
+            text-align: right;
+            min-width: 80px;
+        }
+        
+        /* Responsive - 3 GA BOLGANDA */
+        @media (max-width: 1200px) {
+            .irrigation-status,
+            .irrigation-plans,
+            .usage-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .irrigation-status,
+            .irrigation-plans,
+            .usage-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .status-metrics {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .irrigation-controls {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .irrigation-progress {
+                width: calc(100% - 40px);
+                right: 20px;
+                left: 20px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .status-metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .irrigation-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .plan-actions {
+                flex-direction: column;
+            }
+            
+            .usage-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .status-metrics {
+                grid-template-columns: 1fr;
+            }
+            
+            .irrigation-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .plan-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+                <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div>
+                        <h1>Agro<span>Vision</span></h1>
+                        <p class="tagline">Aqlli Fermer</p>
+                    </div>
+                </div>
+                
+                <div class="farm-info">
+                    <div class="farm-name">Abror Farm</div>
+                    <div class="farm-location">Farg'ona viloyati</div>
+                    <div class="farm-progress">
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 65%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>Ekin holati</span>
+                            <span class="progress-percent">65%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-menu">
+                <div class="nav-item" data-page="dashboard.html">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-page="dalalarim.html">
+                    <i class="fas fa-tractor"></i>
+                    <span>Mening dalalarim</span>
+                </div>
+                <div class="nav-item" data-page="sensorlar.html">
+                    <i class="fas fa-microchip"></i>
+                    <span>Sensorlar</span>
+                    <span class="badge">5</span>
+                </div>
+                <div class="nav-item" data-page="ai-ekin-doktori.html">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Ekin Doktori</span>
+                    <span class="badge">Yangi</span>
+                </div>
+                <div class="nav-item" data-page="ai-tavsiyalari.html">
+                    <i class="fas fa-brain"></i>
+                    <span>AI Tavsiyalari</span>
+
+                </div>
+                <div class="nav-item" data-page="ob-havo.html">
+                    <i class="fas fa-cloud-sun"></i>
+                    <span>Ob-havo</span>
+                </div>
+                <div class="nav-item" data-page="tahlillar.html">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Tahlillar</span>
+                </div>
+                <div class="nav-item" data-page="bozor-narxlari.html">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>Bozor narxlari</span>
+                </div>
+                <div class="nav-item active" data-page="sug-orish.html">
+                    <i class="fas fa-tint"></i>
+                    <span>Aqlli Sug'orish</span>
+                </div>
+                <div class="nav-item" data-page="ogit-hisobi.html">
+                    <i class="fas fa-flask"></i>
+                    <span>O'g'it hisobi</span>
+                </div>
+                <div class="nav-item" data-page="sozlamalar.html">
+                    <i class="fas fa-cog"></i>
+                    <span>Sozlamalar</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Chiqish</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Asosiy kontent -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Aqlli Sug'orish</h1>
+                <div class="header-actions">
+                    <div class="user-info">
+                        <div class="avatar">F</div>
+                        <div class="user-details">
+                            <div class="user-name">Foydalanuvchi</div>
+                            <div class="user-phone">+998901234567</div>
+                        </div>
+                    </div>
+                    <div class="system-status">
+                        <span class="status-indicator active"></span>
+                        <span>Sistema faol</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">Sug'orish holati</h2>
+                    <button class="btn" onclick="openModal('manualIrrigationModal')">
+                        <i class="fas fa-play"></i> Qo'lda sug'orish
+                    </button>
+                </div>
+                
+                <div class="irrigation-status">
+                    <div class="status-card" id="field1">
+                        <div class="status-header">
+                            <h3>Paxta dalasi #1</h3>
+                            <span class="status-badge active" id="status1">
+                                <i class="fas fa-check-circle"></i> Faol
+                            </span>
+                        </div>
+                        <div class="status-content">
+                            <div class="status-metrics">
+                                <div class="metric">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-tint"></i>
+                                    </div>
+                                    <div class="metric-info">
+                                        <div class="metric-value" id="moisture1">65%</div>
+                                        <div class="metric-label">Tuproq namligi</div>
+                                    </div>
+                                </div>
+                                <div class="metric">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-thermometer-half"></i>
+                                    </div>
+                                    <div class="metric-info">
+                                        <div class="metric-value" id="temperature1">24°C</div>
+                                        <div class="metric-label">Harorat</div>
+                                    </div>
+                                </div>
+                                <div class="metric">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-cloud-sun"></i>
+                                    </div>
+                                    <div class="metric-info">
+                                        <div class="metric-value" id="rainfall1">28%</div>
+                                        <div class="metric-label">Yog'ingarchilik</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="status-actions">
+                                <div class="irrigation-controls">
+                                    <button class="btn-control" onclick="startIrrigation(1)" id="startBtn1">
+                                        <i class="fas fa-play"></i>
+                                        <span>Boshlash</span>
+                                    </button>
+                                    <button class="btn-control stop" onclick="stopIrrigation(1)" id="stopBtn1" disabled>
+                                        <i class="fas fa-stop"></i>
+                                        <span>To'xtatish</span>
+                                    </button>
+                                    <button class="btn-control" onclick="scheduleIrrigation(1)">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <span>Rejalashtirish</span>
+                                    </button>
+                                </div>
+                                <div class="next-irrigation">
+                                    <span>Keyingi sug'orish:</span>
+                                    <span class="next-time" id="nextTime1">Ertaga 06:00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="status-card" id="field2">
+                        <div class="status-header">
+                            <h3>Bug'doy dalasi #2</h3>
+                            <span class="status-badge warning" id="status2">
+                                <i class="fas fa-exclamation-triangle"></i> Sug'orish talab
+                            </span>
+                        </div>
+                        <div class="status-content">
+                            <div class="status-metrics">
+                                <div class="metric">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-tint"></i>
+                                    </div>
+                                    <div class="metric-info">
+                                        <div class="metric-value" id="moisture2">42%</div>
+                                        <div class="metric-label">Tuproq namligi</div>
+                                    </div>
+                                </div>
+                                <div class="metric">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-thermometer-half"></i>
+                                    </div>
+                                    <div class="metric-info">
+                                        <div class="metric-value" id="temperature2">22°C</div>
+                                        <div class="metric-label">Harorat</div>
+                                    </div>
+                                </div>
+                                <div class="metric">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-cloud-sun"></i>
+                                    </div>
+                                    <div class="metric-info">
+                                        <div class="metric-value" id="rainfall2">70%</div>
+                                        <div class="metric-label">Yog'ingarchilik</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="status-actions">
+                                <div class="irrigation-controls">
+                                    <button class="btn-control" onclick="startIrrigation(2)" id="startBtn2">
+                                        <i class="fas fa-play"></i>
+                                        <span>Boshlash</span>
+                                    </button>
+                                    <button class="btn-control stop" onclick="stopIrrigation(2)" id="stopBtn2" disabled>
+                                        <i class="fas fa-stop"></i>
+                                        <span>To'xtatish</span>
+                                    </button>
+                                    <button class="btn-control" onclick="scheduleIrrigation(2)">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <span>Rejalashtirish</span>
+                                    </button>
+                                </div>
+                                <div class="next-irrigation">
+                                    <span>AI tavsiyasi:</span>
+                                    <span class="next-time urgent" id="nextTime2">Darhol sug'orish kerak</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="status-card" id="field3">
+                        <div class="status-header">
+                            <h3>Sabzavot dalasi #3</h3>
+                            <span class="status-badge active" id="status3">
+                                <i class="fas fa-check-circle"></i> Faol
+                            </span>
+                        </div>
+                        <div class="status-content">
+                            <div class="status-metrics">
+                                <div class="metric">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-tint"></i>
+                                    </div>
+                                    <div class="metric-info">
+                                        <div class="metric-value" id="moisture3">78%</div>
+                                        <div class="metric-label">Tuproq namligi</div>
+                                    </div>
+                                </div>
+                                <div class="metric">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-thermometer-half"></i>
+                                    </div>
+                                    <div class="metric-info">
+                                        <div class="metric-value" id="temperature3">26°C</div>
+                                        <div class="metric-label">Harorat</div>
+                                    </div>
+                                </div>
+                                <div class="metric">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-cloud-sun"></i>
+                                    </div>
+                                    <div class="metric-info">
+                                        <div class="metric-value" id="rainfall3">10%</div>
+                                        <div class="metric-label">Yog'ingarchilik</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="status-actions">
+                                <div class="irrigation-controls">
+                                    <button class="btn-control" onclick="startIrrigation(3)" id="startBtn3">
+                                        <i class="fas fa-play"></i>
+                                        <span>Boshlash</span>
+                                    </button>
+                                    <button class="btn-control stop" onclick="stopIrrigation(3)" id="stopBtn3" disabled>
+                                        <i class="fas fa-stop"></i>
+                                        <span>To'xtatish</span>
+                                    </button>
+                                    <button class="btn-control" onclick="scheduleIrrigation(3)">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <span>Rejalashtirish</span>
+                                    </button>
+                                </div>
+                                <div class="next-irrigation">
+                                    <span>Keyingi sug'orish:</span>
+                                    <span class="next-time" id="nextTime3">3 kun keyin</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">Suv sarfi monitoringi</h2>
+                    <div class="time-filter">
+                        <select id="waterUsagePeriod">
+                            <option value="today">Bugun</option>
+                            <option value="week" selected>Bu hafta</option>
+                            <option value="month">Bu oy</option>
+                            <option value="year">Bu yil</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="water-usage">
+                    <div class="usage-stats">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-tint"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="dailyWater">245 m³</div>
+                                <div class="stat-label">Kunlik sarf</div>
+                                <div class="stat-trend down">
+                                    <i class="fas fa-arrow-down"></i> <span id="waterChange">12%</span> kamaydi
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="monthlyCost">¥185,000</div>
+                                <div class="stat-label">Oylik xarajat</div>
+                                <div class="stat-trend down">
+                                    <i class="fas fa-arrow-down"></i> <span id="costChange">8%</span> kamaydi
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="waterSaving">25%</div>
+                                <div class="stat-label">Suv tejash</div>
+                                <div class="stat-trend up">
+                                    <i class="fas fa-arrow-up"></i> <span id="savingChange">5%</span> oshdi
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="systemEfficiency">92%</div>
+                                <div class="stat-label">Sistema samaradorligi</div>
+                                <div class="stat-trend up">
+                                    <i class="fas fa-arrow-up"></i> <span id="efficiencyChange">3%</span> oshdi
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="usage-chart">
+                        <div class="chart-header">
+                            <h4 id="chartTitle">Haftalik suv sarfi</h4>
+                            <div class="chart-legend">
+                                <span class="legend-item">
+                                    <span class="legend-color" style="background-color: #4a6bdf"></span>
+                                    Paxta
+                                </span>
+                                <span class="legend-item">
+                                    <span class="legend-color" style="background-color: #2e8b57"></span>
+                                    Bug'doy
+                                </span>
+                                <span class="legend-item">
+                                    <span class="legend-color" style="background-color: #ff9800"></span>
+                                    Sabzavot
+                                </span>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <div class="chart-bars" id="chartBars">
+                                <!-- JavaScript orqali to'ldiriladi -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">AI Sug'orish rejalari</h2>
+                    <button class="btn btn-secondary" onclick="showIrrigationHistory()">
+                        <i class="fas fa-history"></i> Reja tarixi
+                    </button>
+                </div>
+                
+                <div class="irrigation-plans">
+                    <div class="plan-card" id="plan1">
+                        <div class="plan-header">
+                            <h4>Paxta dalasi #1</h4>
+                            <span class="plan-status active" id="planStatus1">
+                                <i class="fas fa-check-circle"></i> Faol
+                            </span>
+                        </div>
+                        <div class="plan-content">
+                            <div class="plan-schedule">
+                                <div class="schedule-item">
+                                    <div class="schedule-time">
+                                        <i class="far fa-clock"></i>
+                                        <span>Har kuni 06:00</span>
+                                    </div>
+                                    <div class="schedule-duration">
+                                        <i class="fas fa-hourglass-half"></i>
+                                        <span>2 soat</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="plan-conditions">
+                                <h5>Avtomatik shartlar:</h5>
+                                <ul>
+                                    <li>Tuproq namligi 60% dan past bo'lsa</li>
+                                    <li>Harorat 30°C dan past bo'lsa</li>
+                                    <li>Yog'ingarchilik 50% dan past bo'lsa</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="plan-actions">
+                            <button class="btn btn-secondary" onclick="editPlan(1)">
+                                <i class="fas fa-edit"></i> Tahrirlash
+                            </button>
+                            <button class="btn" onclick="togglePlan(1)" id="planToggle1">
+                                <i class="fas fa-pause"></i> To'xtatish
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="plan-card" id="plan2">
+                        <div class="plan-header">
+                            <h4>Bug'doy dalasi #2</h4>
+                            <span class="plan-status pending" id="planStatus2">
+                                <i class="fas fa-exclamation-circle"></i> Kutilmoqda
+                            </span>
+                        </div>
+                        <div class="plan-content">
+                            <div class="plan-schedule">
+                                <div class="schedule-item">
+                                    <div class="schedule-time">
+                                        <i class="far fa-clock"></i>
+                                        <span>3 kunda 1 marta</span>
+                                    </div>
+                                    <div class="schedule-duration">
+                                        <i class="fas fa-hourglass-half"></i>
+                                        <span>1.5 soat</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="plan-conditions">
+                                <h5>Avtomatik shartlar:</h5>
+                                <ul>
+                                    <li>Tuproq namligi 50% dan past bo'lsa</li>
+                                    <li>Harorat 25°C dan past bo'lsa</li>
+                                    <li>Ob-havo quyoshli bo'lsa</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="plan-actions">
+                            <button class="btn btn-secondary" onclick="editPlan(2)">
+                                <i class="fas fa-edit"></i> Tahrirlash
+                            </button>
+                            <button class="btn" onclick="togglePlan(2)" id="planToggle2">
+                                <i class="fas fa-play"></i> Faollashtirish
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="plan-card" id="plan3">
+                        <div class="plan-header">
+                            <h4>Sabzavot dalasi #3</h4>
+                            <span class="plan-status active" id="planStatus3">
+                                <i class="fas fa-check-circle"></i> Faol
+                            </span>
+                        </div>
+                        <div class="plan-content">
+                            <div class="plan-schedule">
+                                <div class="schedule-item">
+                                    <div class="schedule-time">
+                                        <i class="far fa-clock"></i>
+                                        <span>Har 2 kunda</span>
+                                    </div>
+                                    <div class="schedule-duration">
+                                        <i class="fas fa-hourglass-half"></i>
+                                        <span>45 daqiqa</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="plan-conditions">
+                                <h5>Avtomatik shartlar:</h5>
+                                <ul>
+                                    <li>Tuproq namligi 70% dan past bo'lsa</li>
+                                    <li>Kunlik harorat 28°C dan yuqori bo'lsa</li>
+                                    <li>Havo namligi 40% dan past bo'lsa</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="plan-actions">
+                            <button class="btn btn-secondary" onclick="editPlan(3)">
+                                <i class="fas fa-edit"></i> Tahrirlash
+                            </button>
+                            <button class="btn" onclick="togglePlan(3)" id="planToggle3">
+                                <i class="fas fa-pause"></i> To'xtatish
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal: Qo'lda sug'orish -->
+    <div class="modal" id="manualIrrigationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Qo'lda sug'orish</h2>
+                <span class="close-modal" onclick="closeModal('manualIrrigationModal')">&times;</span>
+            </div>
+            <form id="manualIrrigationForm">
+                <div class="form-group">
+                    <label for="irrigationField">Dala</label>
+                    <select id="irrigationField" required>
+                        <option value="">Dalani tanlang</option>
+                        <option value="1">Paxta dalasi #1</option>
+                        <option value="2">Bug'doy dalasi #2</option>
+                        <option value="3">Sabzavot dalasi #3</option>
+                        <option value="4">Paxta dalasi #4</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="irrigationDuration">Davomiylik (daqiqa)</label>
+                    <div class="range-input">
+                        <input type="range" id="irrigationDuration" min="5" max="180" value="60" step="5">
+                        <div class="range-value">
+                            <span id="durationValue">60 daqiqa</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="irrigationIntensity">Intensivlik</label>
+                    <div class="range-input">
+                        <input type="range" id="irrigationIntensity" min="1" max="10" value="5" step="1">
+                        <div class="range-value">
+                            <span id="intensityValue">5 (o'rta)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="irrigationMode">Sug'orish rejimi</label>
+                    <select id="irrigationMode" required>
+                        <option value="drip">Tomchilatib</option>
+                        <option value="sprinkler">Sepuvchi</option>
+                        <option value="flood">Oqizib</option>
+                    </select>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('manualIrrigationModal')">
+                        Bekor qilish
+                    </button>
+                    <button type="submit" class="btn">
+                        <i class="fas fa-play"></i> Sug'orishni boshlash
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Sug'orish natijasi -->
+    <div class="modal" id="irrigationResultModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Sug'orish yakunlandi</h2>
+                <span class="close-modal" onclick="closeModal('irrigationResultModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="irrigation-result">
+                    <div class="result-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="result-details">
+                        <h4 id="resultFieldName">Paxta dalasi #1</h4>
+                        <div class="result-stats">
+                            <div class="result-stat">
+                                <span class="stat-label">Ketgan vaqt:</span>
+                                <span class="stat-value" id="resultTime">00:00:00</span>
+                            </div>
+                            <div class="result-stat">
+                                <span class="stat-label">Suv sarfi:</span>
+                                <span class="stat-value" id="resultWater">0 m³</span>
+                            </div>
+                            <div class="result-stat">
+                                <span class="stat-label">Energiya sarfi:</span>
+                                <span class="stat-value" id="resultEnergy">0 kWh</span>
+                            </div>
+                            <div class="result-stat">
+                                <span class="stat-label">Dala to'lishi:</span>
+                                <span class="stat-value" id="resultFieldFill">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('irrigationResultModal')">Yopish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Rejalashtirish -->
+    <div class="modal" id="scheduleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="scheduleTitle">Sug'orishni rejalashtirish</h2>
+                <span class="close-modal" onclick="closeModal('scheduleModal')">&times;</span>
+            </div>
+            <form id="scheduleForm">
+                <div class="form-group">
+                    <label for="scheduleTime">Vaqt</label>
+                    <input type="time" id="scheduleTime" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="scheduleDuration">Davomiylik (daqiqa)</label>
+                    <input type="number" id="scheduleDuration" min="5" max="180" value="60" required>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('scheduleModal')">
+                        Bekor qilish
+                    </button>
+                    <button type="submit" class="btn">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sug'orish jarayoni ko'rsatgichi -->
+    <div class="irrigation-progress" id="irrigationProgress">
+        <div class="progress-content">
+            <h4 id="progressField">Paxta dalasi #1 sug'orilmoqda...</h4>
+            <div class="progress-stats">
+                <div class="progress-stat">
+                    <span class="stat-label">Vaqt:</span>
+                    <span class="stat-value" id="progressTime">00:00:00</span>
+                </div>
+                <div class="progress-stat">
+                    <span class="stat-label">Suv:</span>
+                    <span class="stat-value" id="progressWater">0 m³</span>
+                </div>
+                <div class="progress-stat">
+                    <span class="stat-label">Energiya:</span>
+                    <span class="stat-value" id="progressEnergy">0 kWh</span>
+                </div>
+                <div class="progress-stat">
+                    <span class="stat-label">Dala:</span>
+                    <span class="stat-value" id="progressFill">0%</span>
+                </div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progressBar" style="width: 0%"></div>
+                </div>
+                <span class="progress-percent" id="progressPercent">0%</span>
+            </div>
+            <button class="btn stop-btn" onclick="stopAllIrrigation()">
+                <i class="fas fa-stop"></i> Barchasini to'xtatish
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        // Sug'orish jarayoni obyektlari
+        let irrigationTimers = {};
+        let irrigationData = {};
+        let activeIrrigation = null;
+        
+        // Boshlang'ich ma'lumotlar
+        const fieldNames = {
+            1: 'Paxta dalasi #1',
+            2: 'Bug\'doy dalasi #2',
+            3: 'Sabzavot dalasi #3'
+        };
+        
+        // Boshlang'ich grafik ma'lumotlari
+        const waterUsageData = {
+            today: {
+                title: "Bugungi suv sarfi",
+                labels: ["08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00"],
+                cotton: [10, 15, 20, 18, 25, 22, 30],
+                wheat: [5, 8, 12, 10, 15, 14, 18],
+                vegetable: [3, 5, 8, 6, 9, 10, 12]
+            },
+            week: {
+                title: "Haftalik suv sarfi",
+                labels: ["Dush", "Sesh", "Chor", "Pay", "Jum", "Sha", "Yak"],
+                cotton: [70, 65, 80, 75, 70, 85, 60],
+                wheat: [50, 55, 45, 60, 52, 48, 65],
+                vegetable: [30, 35, 40, 25, 45, 38, 50]
+            },
+            month: {
+                title: "Oylik suv sarfi",
+                labels: ["1-hafta", "2-hafta", "3-hafta", "4-hafta"],
+                cotton: [320, 310, 340, 330],
+                wheat: [280, 275, 290, 285],
+                vegetable: [200, 210, 220, 195]
+            },
+            year: {
+                title: "Yillik suv sarfi",
+                labels: ["Yan", "Fev", "Mar", "Apr", "May", "Iyun"],
+                cotton: [3800, 3900, 4100, 4000, 4200, 4150],
+                wheat: [3200, 3300, 3400, 3350, 3500, 3450],
+                vegetable: [2500, 2600, 2700, 2650, 2800, 2750]
+            }
+        };
+        
+        // Dala ma'lumotlari
+        const fieldData = {
+            1: { 
+                moisture: 65, 
+                startMoisture: 65,
+                temperature: 24,
+                rainfall: 28
+            },
+            2: { 
+                moisture: 42, 
+                startMoisture: 42,
+                temperature: 22,
+                rainfall: 70
+            },
+            3: { 
+                moisture: 78, 
+                startMoisture: 78,
+                temperature: 26,
+                rainfall: 10
+            }
+        };
+
+        // Sahifa yuklanganda
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Sug\'orish sahifasi yuklandi');
+            
+            // Foydalanuvchi ma'lumotlarini yuklash
+            const userData = localStorage.getItem('agrovision_user');
+            if (userData) {
+                try {
+                    const user = JSON.parse(userData);
+                    const avatar = document.querySelector('.avatar');
+                    const userName = document.querySelector('.user-name');
+                    const userPhone = document.querySelector('.user-phone');
+                    
+                    if (avatar && user.name) {
+                        avatar.textContent = user.name.charAt(0).toUpperCase();
+                    }
+                    
+                    if (userName && user.name) {
+                        userName.textContent = user.name;
+                    }
+                    
+                    if (userPhone && user.phone) {
+                        userPhone.textContent = user.phone;
+                    }
+                } catch (e) {
+                    console.error('Foydalanuvchi ma\'lumotlarini o\'qishda xatolik:', e);
+                }
+            }
+            
+            // Vaqt oralig'ini o'zgartirish
+            const periodSelect = document.getElementById('waterUsagePeriod');
+            if (periodSelect) {
+                periodSelect.addEventListener('change', function() {
+                    updateWaterChart(this.value);
+                });
+            }
+            
+            // Grafikni boshlang'ich holatga keltirish
+            updateWaterChart('week');
+            
+            // Namlikni yangilash (simulyatsiya) - har 30 soniyada
+            setInterval(updateMoisture, 30000);
+            
+            // Qo'lda sug'orish formasi
+            const manualForm = document.getElementById('manualIrrigationForm');
+            if (manualForm) {
+                manualForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const fieldId = document.getElementById('irrigationField').value;
+                    const duration = document.getElementById('irrigationDuration').value;
+                    const intensity = document.getElementById('irrigationIntensity').value;
+                    const mode = document.getElementById('irrigationMode').value;
+                    
+                    if (fieldId) {
+                        closeModal('manualIrrigationModal');
+                        startIrrigation(fieldId, duration, intensity, mode);
+                    }
+                });
+            }
+            
+            // Range inputlarni boshqarish
+            const durationInput = document.getElementById('irrigationDuration');
+            if (durationInput) {
+                durationInput.addEventListener('input', function() {
+                    const durationValue = document.getElementById('durationValue');
+                    if (durationValue) {
+                        durationValue.textContent = `${this.value} daqiqa`;
+                    }
+                });
+            }
+            
+            const intensityInput = document.getElementById('irrigationIntensity');
+            if (intensityInput) {
+                intensityInput.addEventListener('input', function() {
+                    const value = parseInt(this.value);
+                    const intensityValue = document.getElementById('intensityValue');
+                    if (intensityValue) {
+                        let intensityText = '';
+                        if (value <= 3) intensityText = `${value} (past)`;
+                        else if (value <= 7) intensityText = `${value} (o'rta)`;
+                        else intensityText = `${value} (yuqori)`;
+                        intensityValue.textContent = intensityText;
+                    }
+                });
+            }
+            
+            // Rejalashtirish formasi
+            const scheduleForm = document.getElementById('scheduleForm');
+            if (scheduleForm) {
+                scheduleForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const time = document.getElementById('scheduleTime').value;
+                    const duration = document.getElementById('scheduleDuration').value;
+                    
+                    if (scheduleData.fieldId && time && duration) {
+                        scheduleIrrigationNow(scheduleData.fieldId, time, duration);
+                        closeModal('scheduleModal');
+                    }
+                });
+            }
+            
+            // Modal oynalarini yopish
+            setupModalCloseListeners();
+        });
+        
+        // Sug'orishni boshlash
+        function startIrrigation(fieldId, duration = 60, intensity = 5, mode = 'drip') {
+            console.log(`Sug'orish boshlanmoqda: dala ${fieldId}, davomiylik ${duration}, intensivlik ${intensity}`);
+            
+            if (activeIrrigation) {
+                alert('Boshqa dala hozirda sug\'orilmoqda. Iltimos, oldin uni to\'xtating.');
+                return;
+            }
+            
+            const fieldName = getFieldName(fieldId);
+            const startBtn = document.getElementById(`startBtn${fieldId}`);
+            const stopBtn = document.getElementById(`stopBtn${fieldId}`);
+            const statusBadge = document.getElementById(`status${fieldId}`);
+            const fieldCard = document.getElementById(`field${fieldId}`);
+            
+            if (!startBtn || !stopBtn || !statusBadge || !fieldCard) {
+                console.error('Elementlar topilmadi');
+                return;
+            }
+            
+            // Tugmalarni yangilash
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Faol</span>';
+            startBtn.style.backgroundColor = '#4caf50';
+            startBtn.style.color = 'white';
+            stopBtn.disabled = false;
+            
+            // Statusni yangilash
+            statusBadge.className = 'status-badge irrigating';
+            statusBadge.innerHTML = '<i class="fas fa-tint"></i> Sug\'orilmoqda';
+            fieldCard.classList.add('irrigating');
+            
+            // Progress ko'rsatgichini ko'rsatish
+            activeIrrigation = fieldId;
+            showProgressIndicator(fieldId, fieldName);
+            
+            // Sug'orish ma'lumotlarini boshlash
+            irrigationData[fieldId] = {
+                startTime: new Date(),
+                duration: parseInt(duration) * 60, // daqiqalarni soniyaga o'tkazish
+                intensity: parseInt(intensity),
+                mode: mode,
+                waterUsed: 0,
+                energyUsed: 0,
+                fieldFill: 0,
+                seconds: 0
+            };
+            
+            // Vaqt sanagichini boshlash
+            irrigationTimers[fieldId] = setInterval(() => updateIrrigationProgress(fieldId), 1000);
+            
+            // Sug'orish boshlandi xabarini ko'rsatish
+            alert(`"${fieldName}" dalasida sug'orish boshlandi!\nDavomiylik: ${duration} daqiqa\nIntensivlik: ${intensity}\nRejim: ${mode}`);
+        }
+        
+        // Sug'orishni to'xtatish
+        function stopIrrigation(fieldId) {
+            console.log(`Sug'orish to'xtatilmoqda: dala ${fieldId}`);
+            
+            if (!irrigationData[fieldId]) return;
+            
+            const fieldName = getFieldName(fieldId);
+            const startBtn = document.getElementById(`startBtn${fieldId}`);
+            const stopBtn = document.getElementById(`stopBtn${fieldId}`);
+            const statusBadge = document.getElementById(`status${fieldId}`);
+            const fieldCard = document.getElementById(`field${fieldId}`);
+            
+            // Intervalni to'xtatish
+            if (irrigationTimers[fieldId]) {
+                clearInterval(irrigationTimers[fieldId]);
+                delete irrigationTimers[fieldId];
+            }
+            
+            // Tugmalarni yangilash
+            if (startBtn) {
+                startBtn.disabled = false;
+                startBtn.innerHTML = '<i class="fas fa-play"></i><span>Boshlash</span>';
+                startBtn.style.backgroundColor = '';
+                startBtn.style.color = '';
+            }
+            
+            if (stopBtn) stopBtn.disabled = true;
+            
+            // Statusni yangilash
+            if (statusBadge) {
+                const moistureElement = document.getElementById(`moisture${fieldId}`);
+                let currentMoisture = 65;
+                if (moistureElement) {
+                    const moistureText = moistureElement.textContent.replace('%', '');
+                    currentMoisture = parseInt(moistureText) || 65;
+                }
+                
+                if (currentMoisture < 50) {
+                    statusBadge.className = 'status-badge warning';
+                    statusBadge.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Sug\'orish talab';
+                } else {
+                    statusBadge.className = 'status-badge active';
+                    statusBadge.innerHTML = '<i class="fas fa-check-circle"></i> Faol';
+                }
+            }
+            
+            if (fieldCard) fieldCard.classList.remove('irrigating');
+            
+            // Progress ko'rsatgichini yashirish
+            activeIrrigation = null;
+            hideProgressIndicator();
+            
+            // Sug'orish natijalarini hisoblash va ko'rsatish
+            const data = irrigationData[fieldId];
+            const elapsedTime = data.seconds;
+            const waterUsed = data.waterUsed;
+            const energyUsed = data.energyUsed;
+            const fieldFill = data.fieldFill;
+            
+            // Namlikni yangilash
+            updateFieldMoisture(fieldId, fieldFill);
+            
+            // Sug'orish natijasini ko'rsatish
+            showIrrigationResult(fieldName, elapsedTime, waterUsed, energyUsed, fieldFill);
+            
+            // Ma'lumotlarni tozalash
+            delete irrigationData[fieldId];
+        }
+        
+        // Sug'orish jarayonini yangilash
+        function updateIrrigationProgress(fieldId) {
+            if (!irrigationData[fieldId]) return;
+            
+            const data = irrigationData[fieldId];
+            data.seconds++;
+            
+            // Hisob-kitoblar
+            const seconds = data.seconds;
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            
+            // Suv sarfini hisoblash (intensivlikka qarab)
+            const waterRate = 10 + (data.intensity * 0.5); // 10-15 m³/soat
+            data.waterUsed = (waterRate * seconds / 3600).toFixed(1);
+            
+            // Energiya sarfini hisoblash (0.8-1.2 kWh/soat)
+            const energyRate = 0.8 + (data.intensity * 0.04);
+            data.energyUsed = (energyRate * seconds / 3600).toFixed(2);
+            
+            // Dala to'lish foizini hisoblash
+            const maxDuration = data.duration;
+            data.fieldFill = Math.min(100, Math.floor((seconds / maxDuration) * 100));
+            
+            // Progress ko'rsatgichini yangilash
+            updateProgressIndicator(fieldId, hours, minutes, secs, data.waterUsed, data.energyUsed, data.fieldFill);
+            
+            // Agar vaqt tugasa, avtomatik to'xtatish
+            if (seconds >= maxDuration) {
+                stopIrrigation(fieldId);
+            }
+        }
+        
+        // Progress ko'rsatgichini yangilash
+        function updateProgressIndicator(fieldId = null, hours = 0, minutes = 0, seconds = 0, water = 0, energy = 0, fill = 0) {
+            const progressDiv = document.getElementById('irrigationProgress');
+            
+            if (fieldId) {
+                const fieldName = getFieldName(fieldId);
+                const progressField = document.getElementById('progressField');
+                const progressTime = document.getElementById('progressTime');
+                const progressWater = document.getElementById('progressWater');
+                const progressEnergy = document.getElementById('progressEnergy');
+                const progressFill = document.getElementById('progressFill');
+                const progressBar = document.getElementById('progressBar');
+                const progressPercent = document.getElementById('progressPercent');
+                
+                if (progressField) progressField.textContent = `${fieldName} sug'orilmoqda...`;
+                if (progressTime) progressTime.textContent = 
+                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                if (progressWater) progressWater.textContent = `${water} m³`;
+                if (progressEnergy) progressEnergy.textContent = `${energy} kWh`;
+                if (progressFill) progressFill.textContent = `${fill}%`;
+                if (progressBar) progressBar.style.width = `${fill}%`;
+                if (progressPercent) progressPercent.textContent = `${fill}%`;
+                
+                if (progressDiv) progressDiv.classList.add('show');
+            } else {
+                if (progressDiv) progressDiv.classList.remove('show');
+            }
+        }
+        
+        // Progress ko'rsatgichini ko'rsatish
+        function showProgressIndicator(fieldId, fieldName) {
+            updateProgressIndicator(fieldId, 0, 0, 0, 0, 0, 0);
+        }
+        
+        // Progress ko'rsatgichini yashirish
+        function hideProgressIndicator() {
+            updateProgressIndicator();
+        }
+        
+        // Barcha sug'orishni to'xtatish
+        function stopAllIrrigation() {
+            for (const fieldId in irrigationData) {
+                stopIrrigation(fieldId);
+            }
+        }
+        
+        // Sug'orish natijasini ko'rsatish
+        function showIrrigationResult(fieldName, elapsedTime, waterUsed, energyUsed, fieldFill) {
+            const hours = Math.floor(elapsedTime / 3600);
+            const minutes = Math.floor((elapsedTime % 3600) / 60);
+            const seconds = elapsedTime % 60;
+            
+            const resultFieldName = document.getElementById('resultFieldName');
+            const resultTime = document.getElementById('resultTime');
+            const resultWater = document.getElementById('resultWater');
+            const resultEnergy = document.getElementById('resultEnergy');
+            const resultFieldFill = document.getElementById('resultFieldFill');
+            
+            if (resultFieldName) resultFieldName.textContent = fieldName;
+            if (resultTime) resultTime.textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            if (resultWater) resultWater.textContent = `${waterUsed} m³`;
+            if (resultEnergy) resultEnergy.textContent = `${energyUsed} kWh`;
+            if (resultFieldFill) resultFieldFill.textContent = `${fieldFill}%`;
+            
+            openModal('irrigationResultModal');
+        }
+        
+        // Sug'orishni rejalashtirish
+        let scheduleData = {};
+        function scheduleIrrigation(fieldId) {
+            scheduleData.fieldId = fieldId;
+            const fieldName = getFieldName(fieldId);
+            const scheduleTitle = document.getElementById('scheduleTitle');
+            const scheduleTime = document.getElementById('scheduleTime');
+            const scheduleDuration = document.getElementById('scheduleDuration');
+            
+            if (scheduleTitle) scheduleTitle.textContent = `${fieldName} - Sug'orishni rejalashtirish`;
+            if (scheduleTime) scheduleTime.value = '06:00';
+            if (scheduleDuration) scheduleDuration.value = 60;
+            
+            openModal('scheduleModal');
+        }
+        
+        // Sug'orishni darhol rejalashtirish
+        function scheduleIrrigationNow(fieldId, time, duration) {
+            const fieldName = getFieldName(fieldId);
+            const nextTimeElement = document.getElementById(`nextTime${fieldId}`);
+            
+            if (nextTimeElement) {
+                nextTimeElement.textContent = `Ertaga ${time}`;
+                nextTimeElement.classList.remove('urgent');
+            }
+            
+            alert(`"${fieldName}" dalasi uchun sug'orish ${time} da, ${duration} daqiqa davom etishi rejalashtirildi!`);
+        }
+        
+        // Rejani tahrirlash
+        function editPlan(planId) {
+            alert(`Reja #${planId} tahrirlash oynasi ochiladi.`);
+        }
+        
+        // Rejani yoqish/o'chirish
+        function togglePlan(planId) {
+            const planCard = document.querySelector(`#plan${planId}`);
+            const statusElement = document.getElementById(`planStatus${planId}`);
+            const toggleBtn = document.getElementById(`planToggle${planId}`);
+            
+            if (statusElement.classList.contains('active')) {
+                statusElement.className = 'plan-status inactive';
+                statusElement.innerHTML = '<i class="fas fa-times-circle"></i> O\'chirilgan';
+                if (toggleBtn) toggleBtn.innerHTML = '<i class="fas fa-play"></i> Faollashtirish';
+                alert(`Reja #${planId} o'chirildi.`);
+            } else {
+                statusElement.className = 'plan-status active';
+                statusElement.innerHTML = '<i class="fas fa-check-circle"></i> Faol';
+                if (toggleBtn) toggleBtn.innerHTML = '<i class="fas fa-pause"></i> To\'xtatish';
+                alert(`Reja #${planId} faollashtirildi.`);
+            }
+        }
+        
+        // Dala namligini yangilash
+        function updateFieldMoisture(fieldId, increasePercent) {
+            const moistureElement = document.getElementById(`moisture${fieldId}`);
+            if (moistureElement) {
+                // % belgisini olib tashlash
+                const moistureText = moistureElement.textContent.replace('%', '');
+                let currentMoisture = parseInt(moistureText) || 65;
+                
+                // Yangi namlikni hisoblash
+                let newMoisture = Math.min(100, currentMoisture + increasePercent);
+                moistureElement.textContent = newMoisture + '%';
+                
+                // Rangni yangilash
+                if (newMoisture < 50) {
+                    moistureElement.style.color = '#f44336';
+                } else if (newMoisture < 65) {
+                    moistureElement.style.color = '#ff9800';
+                } else {
+                    moistureElement.style.color = '#4caf50';
+                }
+                
+                // Statusni yangilash
+                const statusBadge = document.getElementById(`status${fieldId}`);
+                if (statusBadge && !irrigationData[fieldId]) {
+                    if (newMoisture < 50) {
+                        statusBadge.className = 'status-badge warning';
+                        statusBadge.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Sug\'orish talab';
+                    } else {
+                        statusBadge.className = 'status-badge active';
+                        statusBadge.innerHTML = '<i class="fas fa-check-circle"></i> Faol';
+                    }
+                }
+            }
+        }
+        
+        // Namlikni yangilash (simulyatsiya)
+        function updateMoisture() {
+            for (let fieldId = 1; fieldId <= 3; fieldId++) {
+                if (!irrigationData[fieldId]) { // Faol sug'orishda emas
+                    const moistureElement = document.getElementById(`moisture${fieldId}`);
+                    if (moistureElement) {
+                        // % belgisini olib tashlash
+                        const moistureText = moistureElement.textContent.replace('%', '');
+                        let currentMoisture = parseInt(moistureText) || 65;
+                        
+                        // Tasodifiy o'zgarish (-2 dan +1 gacha)
+                        const change = Math.floor(Math.random() * 4) - 2;
+                        const newMoisture = Math.max(30, Math.min(95, currentMoisture + change));
+                        moistureElement.textContent = newMoisture + '%';
+                        
+                        // Rangni yangilash
+                        if (newMoisture < 50) {
+                            moistureElement.style.color = '#f44336';
+                        } else if (newMoisture < 65) {
+                            moistureElement.style.color = '#ff9800';
+                        } else {
+                            moistureElement.style.color = '#4caf50';
+                        }
+                        
+                        // Statusni yangilash
+                        const statusBadge = document.getElementById(`status${fieldId}`);
+                        if (statusBadge && !irrigationData[fieldId]) {
+                            if (newMoisture < 50) {
+                                statusBadge.className = 'status-badge warning';
+                                statusBadge.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Sug\'orish talab';
+                            } else {
+                                statusBadge.className = 'status-badge active';
+                                statusBadge.innerHTML = '<i class="fas fa-check-circle"></i> Faol';
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Suv sarfi grafigini yangilash
+        function updateWaterChart(period) {
+            const data = waterUsageData[period];
+            const chartTitle = document.getElementById('chartTitle');
+            const chartBars = document.getElementById('chartBars');
+            
+            if (!chartTitle || !chartBars) return;
+            
+            chartTitle.textContent = data.title;
+            
+            const labels = data.labels;
+            const cottonData = data.cotton;
+            const wheatData = data.wheat;
+            const vegetableData = data.vegetable;
+            
+            // Normalizatsiya (eng yuqori qiymatni 100% ga o'tkazish)
+            const maxValue = Math.max(...cottonData, ...wheatData, ...vegetableData);
+            const scale = 80 / maxValue; // 80% maksimal balandlik
+            
+            let chartHTML = '';
+            for (let i = 0; i < labels.length; i++) {
+                const cottonHeight = (cottonData[i] * scale).toFixed(1);
+                const wheatHeight = (wheatData[i] * scale).toFixed(1);
+                const vegetableHeight = (vegetableData[i] * scale).toFixed(1);
+                
+                chartHTML += `
+                    <div class="chart-bar-group">
+                        <div class="chart-bar" style="height: ${cottonHeight}%; background-color: #4a6bdf"></div>
+                        <div class="chart-bar" style="height: ${wheatHeight}%; background-color: #2e8b57"></div>
+                        <div class="chart-bar" style="height: ${vegetableHeight}%; background-color: #ff9800"></div>
+                        <div class="bar-label">${labels[i]}</div>
+                    </div>
+                `;
+            }
+            
+            chartBars.innerHTML = chartHTML;
+        }
+        
+        // Dala nomini olish
+        function getFieldName(fieldId) {
+            return fieldNames[fieldId] || `Dala #${fieldId}`;
+        }
+        
+        // Modalni ochish
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+        }
+        
+        // Modalni yopish
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        }
+        
+        // Modal yopish uchun event listener'lar
+        function setupModalCloseListeners() {
+            // Tashqariga bosilganda modaldan chiqish
+            window.onclick = function(event) {
+                if (event.target.classList.contains('modal')) {
+                    event.target.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            };
+            
+            // Escape tugmasi bosilganda modaldan chiqish
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    const modals = document.querySelectorAll('.modal');
+                    modals.forEach(modal => {
+                        if (modal.style.display === 'flex') {
+                            modal.style.display = 'none';
+                            document.body.style.overflow = 'auto';
+                        }
+                    });
+                }
+            });
+        }
+        
+        // Sug'orish tarixini ko'rsatish
+        function showIrrigationHistory() {
+            alert('Sug\'orish tarixi sahifasi ochiladi. Bu yerda barcha sug\'orishlar tarixi ko\'rsatiladi.');
+        }
+        // Sidebar navigatsiyani to'g'ri ishlashini ta'minlash
+document.addEventListener('DOMContentLoaded', function() {
+    // Barcha nav-item elementlarini topish
+    const navItems = document.querySelectorAll('.nav-item');
+    
+    navItems.forEach(item => {
+        // Mavjud click event listener'larini olib tashlash va yangisini qo'shish
+        const oldClick = item.onclick;
+        item.onclick = null;
+        
+        item.addEventListener('click', function(e) {
+            // Agar bosilgan element active bo'lsa, hech narsa qilma
+            if (this.classList.contains('active')) {
+                return;
+            }
+            
+            const page = this.getAttribute('data-page');
+            if (page) {
+                // Sahifaga o'tish
+                window.location.href = page;
+            }
+        });
+    });
+    
+    // Logout funksiyasini tuzatish
+    const logoutBtn = document.querySelector('.logout-btn');
+    if (logoutBtn) {
+        logoutBtn.onclick = null;
+        logoutBtn.addEventListener('click', function() {
+            if (confirm('Hisobingizdan chiqishni istaysizmi?')) {
+                localStorage.removeItem('agrovision_user');
+                window.location.href = 'index.html';
+            }
+        });
+    }
+});
+    </script>
+</body>
+</html>

@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mening dalalarim | AgroVision</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Scroll to top tugmasi */
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(26, 92, 54, 0.3);
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+        
+        .scroll-top-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(26, 92, 54, 0.4);
+            background: linear-gradient(135deg, var(--dark-color), var(--primary-color));
+        }
+        
+        .scroll-top-btn.show {
+            display: flex;
+            animation: fadeInUp 0.3s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Dala kartalari */
+        .fields-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .field-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .field-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .field-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .field-header h3 {
+            font-size: 1.3rem;
+            color: var(--text-color);
+            margin: 0;
+        }
+        
+        .field-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .field-status.good {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+        }
+        
+        .field-status.warning {
+            background-color: rgba(255, 152, 0, 0.1);
+            color: #ff9800;
+        }
+        
+        .field-status.bad {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+        }
+        
+        .field-info {
+            margin-bottom: 20px;
+            flex: 1;
+        }
+        
+        .field-info p {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .field-info i {
+            margin-right: 10px;
+            width: 16px;
+            text-align: center;
+            color: var(--primary-color);
+        }
+        
+        .field-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: var(--light-color);
+            border-radius: 10px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+        
+        .field-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .field-actions .btn {
+            flex: 1;
+            padding: 10px 15px;
+            font-size: 0.9rem;
+        }
+        
+        .field-actions .btn i {
+            margin-right: 5px;
+        }
+        
+        /* Filter va boshqaruvlar */
+        .filter-options {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .filter-select {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: white;
+            font-size: 0.9rem;
+            min-width: 150px;
+            cursor: pointer;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        /* Xarita bo'limi */
+        .field-map {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .map-container {
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .map-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 120px);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .map-cell {
+            background-color: var(--light-color);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .field-marker {
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .field-marker:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .field-marker.active {
+            border-color: #4caf50;
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+        
+        .field-marker.warning {
+            border-color: #ff9800;
+            background-color: rgba(255, 152, 0, 0.1);
+        }
+        
+        .field-marker.bad {
+            border-color: #f44336;
+            background-color: rgba(244, 67, 54, 0.1);
+        }
+        
+        .field-marker i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .field-marker.active i {
+            color: #4caf50;
+        }
+        
+        .field-marker.warning i {
+            color: #ff9800;
+        }
+        
+        .field-marker.bad i {
+            color: #f44336;
+        }
+        
+        .marker-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .map-legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+        }
+        
+        .legend-color.active {
+            background-color: #4caf50;
+        }
+        
+        .legend-color.warning {
+            background-color: #ff9800;
+        }
+        
+        .legend-color.bad {
+            background-color: #f44336;
+        }
+        
+        .map-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .info-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-card h4 {
+            margin: 0 0 10px 0;
+            color: var(--text-color);
+            font-size: 1.1rem;
+        }
+        
+        .info-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        /* Yangi dala qo'shish bo'limi */
+        .add-field-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .option-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #eee;
+        }
+        
+        .option-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            background-color: var(--light-color);
+            border-color: var(--primary-color);
+        }
+        
+        .option-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+        
+        .option-content h4 {
+            margin: 0 0 5px 0;
+            color: var(--text-color);
+        }
+        
+        .option-content p {
+            margin: 0;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .map-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        /* Modal oynalar uchun stil */
+        .modal-details {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .detail-section {
+            background-color: rgba(26, 92, 54, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid rgba(26, 92, 54, 0.1);
+        }
+        
+        .detail-section h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .detail-section h4 i {
+            font-size: 0.9rem;
+        }
+        
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-weight: 500;
+            color: var(--text-color);
+            font-size: 0.85rem;
+        }
+        
+        .detail-value {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .progress-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .progress-detail .progress-bar {
+            height: 8px;
+            background-color: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-detail .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 4px;
+        }
+        
+        /* Analysis modal uchun */
+        .analysis-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .analysis-stat {
+            text-align: center;
+            padding: 15px;
+            background: rgba(26, 92, 54, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(26, 92, 54, 0.1);
+        }
+        
+        .analysis-stat .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .analysis-stat .label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .recommendation-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .recommendation-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .recommendation-item i {
+            color: var(--primary-color);
+            margin-top: 2px;
+        }
+        
+        .recommendation-item .text {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive dizayn */
+        @media (max-width: 768px) {
+            .fields-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-options {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .filter-select {
+                width: 100%;
+            }
+            
+            .map-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(4, 100px);
+            }
+            
+            .map-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .add-field-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .analysis-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .scroll-top-btn {
+                bottom: 20px;
+                right: 20px;
+                width: 45px;
+                height: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Scroll to top tugmasi -->
+    <button class="scroll-top-btn" id="scrollTopBtn">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+    
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div>
+                        <h1>Agro<span>Vision</span></h1>
+                        <p class="tagline">Aqlli Fermer</p>
+                    </div>
+                </div>
+                
+                <div class="farm-info">
+                    <div class="farm-name">Abror Farm</div>
+                    <div class="farm-location">Farg'ona viloyati</div>
+                    <div class="farm-progress">
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 65%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>Ekin holati</span>
+                            <span class="progress-percent">65%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-menu">
+                <div class="nav-item" data-page="dashboard.html">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item active" data-page="dalalarim.html">
+                    <i class="fas fa-tractor"></i>
+                    <span>Mening dalalarim</span>
+                </div>
+                <div class="nav-item" data-page="sensorlar.html">
+                    <i class="fas fa-microchip"></i>
+                    <span>Sensorlar</span>
+                    <span class="badge">5</span>
+                </div>
+                <div class="nav-item" data-page="ai-ekin-doktori.html">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Ekin Doktori</span>
+                    <span class="badge">Yangi</span>
+                </div>
+                <div class="nav-item" data-page="ai-tavsiyalari.html">
+                    <i class="fas fa-brain"></i>
+                    <span>AI Tavsiyalari</span>
+                    </div>
+                <div class="nav-item" data-page="ob-havo.html">
+                    <i class="fas fa-cloud-sun"></i>
+                    <span>Ob-havo</span>
+                </div>
+                <div class="nav-item" data-page="tahlillar.html">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Tahlillar</span>
+                </div>
+                <div class="nav-item" data-page="bozor-narxlari.html">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>Bozor narxlari</span>
+                </div>
+                <div class="nav-item" data-page="sug-orish.html">
+                    <i class="fas fa-tint"></i>
+                    <span>Aqlli Sug'orish</span>
+                </div>
+                <div class="nav-item" data-page="ogit-hisobi.html">
+                    <i class="fas fa-flask"></i>
+                    <span>O'g'it hisobi</span>
+                </div>
+                <div class="nav-item" data-page="sozlamalar.html">
+                    <i class="fas fa-cog"></i>
+                    <span>Sozlamalar</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Chiqish</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Asosiy kontent -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Mening dalalarim</h1>
+                <div class="header-actions">
+                    <div class="user-info">
+                        <div class="avatar">A</div>
+                        <div class="user-details">
+                            <div class="user-name">Abror Farm</div>
+                            <div class="user-phone">+998 90 123 4567</div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="openModal('addFieldModal')">
+                        <i class="fas fa-plus"></i> Yangi dala qo'shish
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Dalalar ro'yxati -->
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">Dalalar ro'yxati</h2>
+                    <div class="filter-options">
+                        <select class="filter-select" id="cropTypeFilter">
+                            <option value="all">Barcha ekinlar</option>
+                            <option value="cotton">Paxta</option>
+                            <option value="wheat">Bug'doy</option>
+                            <option value="vegetable">Sabzavot</option>
+                            <option value="fruit">Meva</option>
+                            <option value="corn">Makka jo'xori</option>
+                        </select>
+                        <select class="filter-select" id="fieldStatusFilter">
+                            <option value="all">Barcha holatlar</option>
+                            <option value="good">Yaxshi holat</option>
+                            <option value="warning">Diqqat talab</option>
+                            <option value="bad">Muammoli</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="fields-grid">
+                    <!-- Dala 1 -->
+                    <div class="field-card">
+                        <div class="field-header">
+                            <h3>Paxta dalasi #1</h3>
+                            <span class="field-status good">
+                                <i class="fas fa-check-circle"></i> Yaxshi
+                            </span>
+                        </div>
+                        <div class="field-info">
+                            <p><i class="fas fa-map-marker-alt"></i> Farg'ona viloyati, Oltiariq tumani</p>
+                            <p><i class="fas fa-ruler-combined"></i> Maydoni: 12 gektar</p>
+                            <p><i class="fas fa-calendar-alt"></i> Ekilgan sana: 15.04.2024</p>
+                            <p><i class="fas fa-seedling"></i> Ekin turi: Paxta (Nav: Namangan-77)</p>
+                        </div>
+                        <div class="field-stats">
+                            <div class="stat">
+                                <div class="stat-value">85%</div>
+                                <div class="stat-label">O'sish</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">24°C</div>
+                                <div class="stat-label">Harorat</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">65%</div>
+                                <div class="stat-label">Namlik</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">7.2</div>
+                                <div class="stat-label">PH</div>
+                            </div>
+                        </div>
+                        <div class="field-actions">
+                            <button class="btn btn-secondary" onclick="viewFieldDetails(1)">
+                                <i class="fas fa-eye"></i> Ko'rish
+                            </button>
+                            <button class="btn" onclick="analyzeField(1)">
+                                <i class="fas fa-chart-line"></i> Tahlil
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Dala 2 -->
+                    <div class="field-card">
+                        <div class="field-header">
+                            <h3>Bug'doy dalasi #2</h3>
+                            <span class="field-status warning">
+                                <i class="fas fa-exclamation-triangle"></i> Diqqat
+                            </span>
+                        </div>
+                        <div class="field-info">
+                            <p><i class="fas fa-map-marker-alt"></i> Farg'ona viloyati, Rishton tumani</p>
+                            <p><i class="fas fa-ruler-combined"></i> Maydoni: 8 gektar</p>
+                            <p><i class="fas fa-calendar-alt"></i> Ekilgan sana: 10.03.2024</p>
+                            <p><i class="fas fa-wheat-alt"></i> Ekin turi: Bug'doy (Nav: Go'zal)</p>
+                        </div>
+                        <div class="field-stats">
+                            <div class="stat">
+                                <div class="stat-value">72%</div>
+                                <div class="stat-label">O'sish</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">22°C</div>
+                                <div class="stat-label">Harorat</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">45%</div>
+                                <div class="stat-label">Namlik</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">6.8</div>
+                                <div class="stat-label">PH</div>
+                            </div>
+                        </div>
+                        <div class="field-actions">
+                            <button class="btn btn-secondary" onclick="viewFieldDetails(2)">
+                                <i class="fas fa-eye"></i> Ko'rish
+                            </button>
+                            <button class="btn" onclick="analyzeField(2)">
+                                <i class="fas fa-chart-line"></i> Tahlil
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Dala 3 -->
+                    <div class="field-card">
+                        <div class="field-header">
+                            <h3>Sabzavot dalasi #3</h3>
+                            <span class="field-status good">
+                                <i class="fas fa-check-circle"></i> Yaxshi
+                            </span>
+                        </div>
+                        <div class="field-info">
+                            <p><i class="fas fa-map-marker-alt"></i> Farg'ona viloyati, Farg'ona tumani</p>
+                            <p><i class="fas fa-ruler-combined"></i> Maydoni: 3 gektar</p>
+                            <p><i class="fas fa-calendar-alt"></i> Ekilgan sana: 20.05.2024</p>
+                            <p><i class="fas fa-carrot"></i> Ekin turi: Sabzavotlar (Kartoshka, piyoz, sabzi)</p>
+                        </div>
+                        <div class="field-stats">
+                            <div class="stat">
+                                <div class="stat-value">92%</div>
+                                <div class="stat-label">O'sish</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">26°C</div>
+                                <div class="stat-label">Harorat</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">78%</div>
+                                <div class="stat-label">Namlik</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">6.5</div>
+                                <div class="stat-label">PH</div>
+                            </div>
+                        </div>
+                        <div class="field-actions">
+                            <button class="btn btn-secondary" onclick="viewFieldDetails(3)">
+                                <i class="fas fa-eye"></i> Ko'rish
+                            </button>
+                            <button class="btn" onclick="analyzeField(3)">
+                                <i class="fas fa-chart-line"></i> Tahlil
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Dala 4 -->
+                    <div class="field-card">
+                        <div class="field-header">
+                            <h3>Paxta dalasi #4</h3>
+                            <span class="field-status bad">
+                                <i class="fas fa-times-circle"></i> Muammo
+                            </span>
+                        </div>
+                        <div class="field-info">
+                            <p><i class="fas fa-map-marker-alt"></i> Farg'ona viloyati, Quva tumani</p>
+                            <p><i class="fas fa-ruler-combined"></i> Maydoni: 10 gektar</p>
+                            <p><i class="fas fa-calendar-alt"></i> Ekilgan sana: 12.04.2024</p>
+                            <p><i class="fas fa-seedling"></i> Ekin turi: Paxta (Nav: S-6524)</p>
+                        </div>
+                        <div class="field-stats">
+                            <div class="stat">
+                                <div class="stat-value">58%</div>
+                                <div class="stat-label">O'sish</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">28°C</div>
+                                <div class="stat-label">Harorat</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">82%</div>
+                                <div class="stat-label">Namlik</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">7.8</div>
+                                <div class="stat-label">PH</div>
+                            </div>
+                        </div>
+                        <div class="field-actions">
+                            <button class="btn btn-secondary" onclick="viewFieldDetails(4)">
+                                <i class="fas fa-eye"></i> Ko'rish
+                            </button>
+                            <button class="btn" onclick="analyzeField(4)">
+                                <i class="fas fa-robot"></i> AI Tahlil
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Dala 5 -->
+                    <div class="field-card">
+                        <div class="field-header">
+                            <h3>Mevali bog' #5</h3>
+                            <span class="field-status good">
+                                <i class="fas fa-check-circle"></i> Yaxshi
+                            </span>
+                        </div>
+                        <div class="field-info">
+                            <p><i class="fas fa-map-marker-alt"></i> Farg'ona viloyati, Buvayda tumani</p>
+                            <p><i class="fas fa-ruler-combined"></i> Maydoni: 5 gektar</p>
+                            <p><i class="fas fa-calendar-alt"></i> Ekilgan sana: 01.03.2023</p>
+                            <p><i class="fas fa-apple-alt"></i> Ekin turi: Olma, nok, shaftoli</p>
+                        </div>
+                        <div class="field-stats">
+                            <div class="stat">
+                                <div class="stat-value">88%</div>
+                                <div class="stat-label">O'sish</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">25°C</div>
+                                <div class="stat-label">Harorat</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">70%</div>
+                                <div class="stat-label">Namlik</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">6.9</div>
+                                <div class="stat-label">PH</div>
+                            </div>
+                        </div>
+                        <div class="field-actions">
+                            <button class="btn btn-secondary" onclick="viewFieldDetails(5)">
+                                <i class="fas fa-eye"></i> Ko'rish
+                            </button>
+                            <button class="btn" onclick="analyzeField(5)">
+                                <i class="fas fa-chart-line"></i> Tahlil
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Dala 6 -->
+                    <div class="field-card">
+                        <div class="field-header">
+                            <h3>Makka jo'xori #6</h3>
+                            <span class="field-status warning">
+                                <i class="fas fa-exclamation-triangle"></i> Diqqat
+                            </span>
+                        </div>
+                        <div class="field-info">
+                            <p><i class="fas fa-map-marker-alt"></i> Farg'ona viloyati, Uchko'prik tumani</p>
+                            <p><i class="fas fa-ruler-combined"></i> Maydoni: 7 gektar</p>
+                            <p><i class="fas fa-calendar-alt"></i> Ekilgan sana: 05.05.2024</p>
+                            <p><i class="fas fa-corn"></i> Ekin turi: Makka jo'xori (Nav: Uzbekiston)</p>
+                        </div>
+                        <div class="field-stats">
+                            <div class="stat">
+                                <div class="stat-value">65%</div>
+                                <div class="stat-label">O'sish</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">27°C</div>
+                                <div class="stat-label">Harorat</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">55%</div>
+                                <div class="stat-label">Namlik</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">7.1</div>
+                                <div class="stat-label">PH</div>
+                            </div>
+                        </div>
+                        <div class="field-actions">
+                            <button class="btn btn-secondary" onclick="viewFieldDetails(6)">
+                                <i class="fas fa-eye"></i> Ko'rish
+                            </button>
+                            <button class="btn" onclick="analyzeField(6)">
+                                <i class="fas fa-tint"></i> Sug'orish
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dala xaritasi -->
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">Dala xaritasi</h2>
+                    <div class="map-controls">
+                        <button class="btn btn-secondary" onclick="refreshMap()">
+                            <i class="fas fa-sync-alt"></i> Yangilash
+                        </button>
+                        <select class="filter-select" id="mapLayer">
+                            <option value="satellite">Sun'iy yo'ldosh</option>
+                            <option value="terrain">Relief</option>
+                            <option value="hybrid">Aralash</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field-map">
+                    <div class="map-container">
+                        <div class="map-grid">
+                            <div class="map-cell field-marker active" data-field="1" title="Paxta dalasi #1" onclick="viewFieldDetails(1)">
+                                <i class="fas fa-seedling"></i>
+                                <span class="marker-label">P1</span>
+                            </div>
+                            <div class="map-cell"></div>
+                            <div class="map-cell field-marker warning" data-field="2" title="Bug'doy dalasi #2" onclick="viewFieldDetails(2)">
+                                <i class="fas fa-wheat-alt"></i>
+                                <span class="marker-label">B2</span>
+                            </div>
+                            <div class="map-cell"></div>
+                            <div class="map-cell"></div>
+                            <div class="map-cell field-marker active" data-field="3" title="Sabzavot dalasi #3" onclick="viewFieldDetails(3)">
+                                <i class="fas fa-carrot"></i>
+                                <span class="marker-label">S3</span>
+                            </div>
+                            <div class="map-cell"></div>
+                            <div class="map-cell field-marker bad" data-field="4" title="Paxta dalasi #4" onclick="viewFieldDetails(4)">
+                                <i class="fas fa-seedling"></i>
+                                <span class="marker-label">P4</span>
+                            </div>
+                            <div class="map-cell field-marker active" data-field="5" title="Mevali bog' #5" onclick="viewFieldDetails(5)">
+                                <i class="fas fa-apple-alt"></i>
+                                <span class="marker-label">M5</span>
+                            </div>
+                            <div class="map-cell"></div>
+                            <div class="map-cell field-marker warning" data-field="6" title="Makka jo'xori #6" onclick="viewFieldDetails(6)">
+                                <i class="fas fa-corn"></i>
+                                <span class="marker-label">MJ6</span>
+                            </div>
+                        </div>
+                        <div class="map-legend">
+                            <div class="legend-item">
+                                <span class="legend-color active"></span>
+                                <span>Yaxshi holat</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color warning"></span>
+                                <span>Diqqat talab</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color bad"></span>
+                                <span>Muammoli</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="map-info">
+                        <div class="info-card">
+                            <h4>Jami dalalar</h4>
+                            <div class="info-value">6 ta</div>
+                            <div class="info-label">33 gektar umumiy maydon</div>
+                        </div>
+                        <div class="info-card">
+                            <h4>O'rtacha holat</h4>
+                            <div class="info-value">76%</div>
+                            <div class="info-label">Barcha dalalar bo'yicha</div>
+                        </div>
+                        <div class="info-card">
+                            <h4>Faol sensorlar</h4>
+                            <div class="info-value">18 ta</div>
+                            <div class="info-label">Dala monitoringi</div>
+                        </div>
+                        <div class="info-card">
+                            <h4>Hosil prognozi</h4>
+                            <div class="info-value">42 tonna</div>
+                            <div class="info-label">Paxta mavsumi uchun</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Yangi dalalar qo'shish -->
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">Yangi dalalar qo'shish</h2>
+                    <button class="btn btn-secondary" onclick="openModal('quickAddModal')">
+                        <i class="fas fa-bolt"></i> Tezkor qo'shish
+                    </button>
+                </div>
+                <div class="add-field-options">
+                    <div class="option-card" onclick="openModal('addFieldModal')">
+                        <div class="option-icon">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <div class="option-content">
+                            <h4>Yangi dala</h4>
+                            <p>To'liq ma'lumotlar bilan yangi dala qo'shing</p>
+                        </div>
+                    </div>
+                    
+                    <div class="option-card" onclick="importFromGPS()">
+                        <div class="option-icon">
+                            <i class="fas fa-map-marked-alt"></i>
+                        </div>
+                        <div class="option-content">
+                            <h4>GPS orqali</h4>
+                            <p>GPS koordinatalari orqali dala qo'shing</p>
+                        </div>
+                    </div>
+                    
+                    <div class="option-card" onclick="importFromImage()">
+                        <div class="option-icon">
+                            <i class="fas fa-image"></i>
+                        </div>
+                        <div class="option-content">
+                            <h4>Rasm orqali</h4>
+                            <p>Rasm yordamida dala chegaralarini aniqlang</p>
+                        </div>
+                    </div>
+                    
+                    <div class="option-card" onclick="duplicateField()">
+                        <div class="option-icon">
+                            <i class="fas fa-copy"></i>
+                        </div>
+                        <div class="option-content">
+                            <h4>Dublikat qilish</h4>
+                            <p>Mavjud dalani asosida yangi dala yarating</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal: Dala tafsilotlari -->
+    <div class="modal" id="fieldDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="fieldModalTitle">Dala tafsilotlari</h3>
+                <button class="close-modal" onclick="closeModal('fieldDetailsModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="fieldModalBody">
+                <!-- Dala ma'lumotlari bu yerga yuklanadi -->
+            </div>
+            <div class="modal-footer">
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div>
+                        <small>Oxirgi yangilanish: bugun 14:30</small>
+                    </div>
+                    <div>
+                        <button class="btn btn-secondary" onclick="closeModal('fieldDetailsModal')">Yopish</button>
+                        <button class="btn" onclick="monitorField()">
+                            <i class="fas fa-play"></i> Monitoringni boshlash
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal: Dala tahlili -->
+    <div class="modal" id="fieldAnalysisModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="analysisModalTitle">Dala tahlili</h3>
+                <button class="close-modal" onclick="closeModal('fieldAnalysisModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="analysisModalBody">
+                <!-- Tahlil ma'lumotlari bu yerga yuklanadi -->
+            </div>
+            <div class="modal-footer">
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div>
+                        <small>AI tahlil natijasi</small>
+                    </div>
+                    <div>
+                        <button class="btn btn-secondary" onclick="closeModal('fieldAnalysisModal')">Yopish</button>
+                        <button class="btn" onclick="generateReport()">
+                            <i class="fas fa-file-pdf"></i> Hisobot yaratish
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal: Yangi dala qo'shish -->
+    <div class="modal" id="addFieldModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Yangi dala qo'shish</h3>
+                <button class="close-modal" onclick="closeModal('addFieldModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addFieldForm">
+                    <div class="form-group">
+                        <label for="fieldName">Dala nomi *</label>
+                        <input type="text" id="fieldName" placeholder="Masalan: Paxta dalasi #7" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fieldCrop">Ekin turi *</label>
+                        <select id="fieldCrop" required>
+                            <option value="">Ekin turini tanlang</option>
+                            <option value="cotton">Paxta</option>
+                            <option value="wheat">Bug'doy</option>
+                            <option value="corn">Makka jo'xori</option>
+                            <option value="vegetable">Sabzavot</option>
+                            <option value="fruit">Meva</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row" style="display: flex; gap: 15px; margin-bottom: 20px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label for="fieldArea">Maydoni (gektar) *</label>
+                            <input type="number" id="fieldArea" min="0.1" step="0.1" placeholder="Masalan: 5.5" required>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label for="fieldCropVariety">Nav (ixtiyoriy)</label>
+                            <input type="text" id="fieldCropVariety" placeholder="Masalan: Namangan-77">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fieldRegion">Viloyat *</label>
+                        <select id="fieldRegion" required>
+                            <option value="">Viloyatni tanlang</option>
+                            <option value="fargona">Farg'ona</option>
+                            <option value="andijon">Andijon</option>
+                            <option value="namangan">Namangan</option>
+                            <option value="toshkent">Toshkent</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="plantingDate">Ekilgan sana *</label>
+                        <input type="date" id="plantingDate" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fieldNotes">Qo'shimcha izohlar (ixtiyoriy)</label>
+                        <textarea id="fieldNotes" rows="3" placeholder="Qo'shimcha ma'lumotlar, eslatmalar..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addFieldModal')">Bekor qilish</button>
+                <button class="btn" onclick="addNewField()">
+                    <i class="fas fa-plus"></i> Dala qo'shish
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal: Tezkor qo'shish -->
+    <div class="modal" id="quickAddModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Tezkor dala qo'shish</h3>
+                <button class="close-modal" onclick="closeModal('quickAddModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="quickAddForm">
+                    <div class="form-group">
+                        <label for="quickFieldName">Dala nomi</label>
+                        <input type="text" id="quickFieldName" placeholder="Masalan: Yangi dala" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="quickFieldCrop">Ekin turi</label>
+                        <select id="quickFieldCrop" required>
+                            <option value="cotton">Paxta</option>
+                            <option value="wheat">Bug'doy</option>
+                            <option value="vegetable">Sabzavot</option>
+                            <option value="corn">Makka jo'xori</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="quickFieldArea">Maydoni (gektar)</label>
+                        <input type="number" id="quickFieldArea" min="0.1" step="0.1" value="1" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('quickAddModal')">Bekor qilish</button>
+                <button class="btn" onclick="addQuickField()">
+                    <i class="fas fa-bolt"></i> Tezkor qo'shish
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script>
+        // Global o'zgaruvchilar
+        let currentFieldId = null;
+        
+        // DOM yuklanganda
+        document.addEventListener('DOMContentLoaded', function() {
+            setupScrollToTop();
+            setupFilters();
+            setupMapControls();
+            setupFormDates();
+            setupUserData();
+            
+            // Ma'lumotlarni yangilash (simulyatsiya)
+            setInterval(updateFieldData, 10000);
+        });
+        
+        // Scroll to top funksiyasi
+        function setupScrollToTop() {
+            const scrollTopBtn = document.getElementById('scrollTopBtn');
+            
+            window.addEventListener('scroll', function() {
+                if (window.pageYOffset > 300) {
+                    scrollTopBtn.classList.add('show');
+                } else {
+                    scrollTopBtn.classList.remove('show');
+                }
+            });
+            
+            scrollTopBtn.addEventListener('click', function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        }
+        
+        // Filterlarni sozlash
+        function setupFilters() {
+            const cropFilter = document.getElementById('cropTypeFilter');
+            const statusFilter = document.getElementById('fieldStatusFilter');
+            
+            if (cropFilter) {
+                cropFilter.addEventListener('change', filterFields);
+            }
+            
+            if (statusFilter) {
+                statusFilter.addEventListener('change', filterFields);
+            }
+        }
+        
+        // Xarita boshqaruvlari
+        function setupMapControls() {
+            const mapLayer = document.getElementById('mapLayer');
+            if (mapLayer) {
+                mapLayer.addEventListener('change', function() {
+                    console.log('Xarita qatlami o\'zgartirildi:', this.value);
+                    // Bu yerda haqiqiy xarita qatlamini o'zgartirish logikasi bo'lishi kerak
+                });
+            }
+        }
+        
+        // Forma sanalarini o'rnatish
+        function setupFormDates() {
+            const today = new Date().toISOString().split('T')[0];
+            const plantingDateInput = document.getElementById('plantingDate');
+            
+            if (plantingDateInput) {
+                plantingDateInput.value = today;
+                plantingDateInput.max = today;
+            }
+        }
+        
+        // Foydalanuvchi ma'lumotlarini o'rnatish
+        function setupUserData() {
+            const userData = localStorage.getItem('agrovision_user');
+            if (userData) {
+                try {
+                    const user = JSON.parse(userData);
+                    const avatar = document.querySelector('.avatar');
+                    const userName = document.querySelector('.user-name');
+                    const userPhone = document.querySelector('.user-phone');
+                    
+                    if (avatar && user.name) {
+                        avatar.textContent = user.name.charAt(0).toUpperCase();
+                    }
+                    
+                    if (userName && user.name) {
+                        userName.textContent = user.name;
+                    }
+                    
+                    if (userPhone && user.phone) {
+                        userPhone.textContent = user.phone;
+                    }
+                } catch (error) {
+                    console.error('Foydalanuvchi ma\'lumotlarini o\'qishda xatolik:', error);
+                }
+            }
+        }
+        
+        // Dala filtrlash
+        function filterFields() {
+            const cropFilter = document.getElementById('cropTypeFilter').value;
+            const statusFilter = document.getElementById('fieldStatusFilter').value;
+            
+            const fieldCards = document.querySelectorAll('.field-card');
+            
+            fieldCards.forEach(card => {
+                const cropTypeElement = card.querySelector('.field-info p:last-child');
+                const statusElement = card.querySelector('.field-status');
+                
+                if (!cropTypeElement || !statusElement) return;
+                
+                const cropType = cropTypeElement.textContent.toLowerCase();
+                const status = statusElement.classList.contains('good') ? 'good' :
+                              statusElement.classList.contains('warning') ? 'warning' : 'bad';
+                
+                let showCard = true;
+                
+                // Ekin turi bo'yicha filtr
+                if (cropFilter !== 'all') {
+                    const cropMap = {
+                        'cotton': ['paxta'],
+                        'wheat': ['bug\'doy'],
+                        'vegetable': ['sabzavot', 'kartoshka', 'piyoz', 'sabzi'],
+                        'fruit': ['meva', 'olma', 'nok', 'shaftoli'],
+                        'corn': ['makka jo\'xori']
+                    };
+                    
+                    const searchTerms = cropMap[cropFilter] || [];
+                    const matches = searchTerms.some(term => cropType.includes(term));
+                    if (!matches) showCard = false;
+                }
+                
+                // Holat bo'yicha filtr
+                if (statusFilter !== 'all' && statusFilter !== status) {
+                    showCard = false;
+                }
+                
+                card.style.display = showCard ? 'flex' : 'none';
+            });
+        }
+        
+        // Dala tafsilotlarini ko'rish
+        function viewFieldDetails(fieldId) {
+            currentFieldId = fieldId;
+            const fieldCard = document.querySelector(`.field-card:nth-child(${fieldId})`);
+            
+            if (!fieldCard) {
+                alert('Dala topilmadi!');
+                return;
+            }
+            
+            const fieldName = fieldCard.querySelector('h3').textContent;
+            const fieldStatus = fieldCard.querySelector('.field-status').textContent;
+            const statusClass = fieldCard.querySelector('.field-status').classList.contains('good') ? 'good' :
+                               fieldCard.querySelector('.field-status').classList.contains('warning') ? 'warning' : 'bad';
+            const fieldInfo = fieldCard.querySelectorAll('.field-info p');
+            const fieldStats = fieldCard.querySelectorAll('.stat');
+            
+            // Modal sarlavhasini o'rnatish
+            document.getElementById('fieldModalTitle').textContent = fieldName;
+            
+            // Modal tarkibini yaratish
+            const modalContent = `
+                <div class="modal-details">
+                    <div class="detail-section">
+                        <h4><i class="fas fa-info-circle"></i> Asosiy ma'lumotlar</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Holat:</span>
+                                <span class="detail-value" style="color: ${statusClass === 'good' ? '#4caf50' : statusClass === 'warning' ? '#ff9800' : '#f44336'}">${fieldStatus}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Joylashuv:</span>
+                                <span class="detail-value">${fieldInfo[0]?.textContent.replace('<i class="fas fa-map-marker-alt"></i>', '') || ''}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Maydoni:</span>
+                                <span class="detail-value">${fieldInfo[1]?.textContent.replace('<i class="fas fa-ruler-combined"></i>', '') || ''}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Ekilgan sana:</span>
+                                <span class="detail-value">${fieldInfo[2]?.textContent.replace('<i class="fas fa-calendar-alt"></i>', '') || ''}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Ekin turi:</span>
+                                <span class="detail-value">${fieldInfo[3]?.textContent.replace('<i class="fas fa-seedling"></i>', '') || ''}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4><i class="fas fa-chart-line"></i> Joriy statistikalar</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">O'sish darajasi:</span>
+                                <span class="detail-value">${fieldStats[0]?.querySelector('.stat-value').textContent || ''}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Harorat:</span>
+                                <span class="detail-value">${fieldStats[1]?.querySelector('.stat-value').textContent || ''}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Tuproq namligi:</span>
+                                <span class="detail-value">${fieldStats[2]?.querySelector('.stat-value').textContent || ''}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Tuproq pH:</span>
+                                <span class="detail-value">${fieldStats[3]?.querySelector('.stat-value').textContent || ''}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4><i class="fas fa-microchip"></i> Sensor ma'lumotlari</h4>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                            <div style="padding: 10px; background: rgba(33, 150, 243, 0.1); border-radius: 8px; text-align: center;">
+                                <div style="font-size: 1.2rem; font-weight: bold; color: #2196F3;">${Math.floor(Math.random() * 5) + 2}</div>
+                                <div style="font-size: 0.8rem; color: #666;">Faol sensorlar</div>
+                            </div>
+                            <div style="padding: 10px; background: rgba(76, 175, 80, 0.1); border-radius: 8px; text-align: center;">
+                                <div style="font-size: 1.2rem; font-weight: bold; color: #4CAF50;">${Math.floor(Math.random() * 20) + 80}%</div>
+                                <div style="font-size: 0.8rem; color: #666;">Sensor holati</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4><i class="fas fa-lightbulb"></i> AI tavsiyasi</h4>
+                        <div style="padding: 15px; background: rgba(26, 92, 54, 0.1); border-radius: 10px; border-left: 4px solid var(--primary-color);">
+                            <p style="margin: 0; font-size: 0.9rem;">
+                                ${getFieldRecommendation(fieldId, statusClass)}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('fieldModalBody').innerHTML = modalContent;
+            openModal('fieldDetailsModal');
+        }
+        
+        // Dala tahlili
+        function analyzeField(fieldId) {
+            currentFieldId = fieldId;
+            const fieldCard = document.querySelector(`.field-card:nth-child(${fieldId})`);
+            
+            if (!fieldCard) {
+                alert('Dala topilmadi!');
+                return;
+            }
+            
+            const fieldName = fieldCard.querySelector('h3').textContent;
+            const fieldStats = fieldCard.querySelectorAll('.stat');
+            
+            // Modal sarlavhasini o'rnatish
+            document.getElementById('analysisModalTitle').textContent = `${fieldName} - AI Tahlili`;
+            
+            // Tahlil ma'lumotlarini yaratish
+            const analysisContent = `
+                <div class="modal-details">
+                    <div class="detail-section">
+                        <h4><i class="fas fa-chart-bar"></i> Statistik tahlil</h4>
+                        <div class="analysis-stats">
+                            <div class="analysis-stat">
+                                <div class="value">${fieldStats[0]?.querySelector('.stat-value').textContent || ''}</div>
+                                <div class="label">O'sish darajasi</div>
+                            </div>
+                            <div class="analysis-stat">
+                                <div class="value">${fieldStats[1]?.querySelector('.stat-value').textContent || ''}</div>
+                                <div class="label">Optimal harorat</div>
+                            </div>
+                            <div class="analysis-stat">
+                                <div class="value">${fieldStats[2]?.querySelector('.stat-value').textContent || ''}</div>
+                                <div class="label">Tuproq namligi</div>
+                            </div>
+                            <div class="analysis-stat">
+                                <div class="value">${fieldStats[3]?.querySelector('.stat-value').textContent || ''}</div>
+                                <div class="label">pH darajasi</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4><i class="fas fa-check-circle"></i> Holat baholash</h4>
+                        <div style="margin: 15px 0;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>Umumiy holat:</span>
+                                <span style="font-weight: bold; color: #4CAF50;">Yaxshi (85%)</span>
+                            </div>
+                            <div style="height: 10px; background: #eee; border-radius: 5px; overflow: hidden;">
+                                <div style="height: 100%; width: 85%; background: linear-gradient(90deg, #4CAF50, #8BC34A);"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4><i class="fas fa-lightbulb"></i> AI Tavsiyalari</h4>
+                        <div class="recommendation-list">
+                            <div class="recommendation-item">
+                                <i class="fas fa-tint"></i>
+                                <div class="text">Sug'orish rejimini optimallashtiring. Hozirgi namlik darajasi ${fieldStats[2]?.querySelector('.stat-value').textContent || ''}</div>
+                            </div>
+                            <div class="recommendation-item">
+                                <i class="fas fa-flask"></i>
+                                <div class="text">Keyingi 3-5 kun ichida azotli o'g'it qo'shish tavsiya etiladi</div>
+                            </div>
+                            <div class="recommendation-item">
+                                <i class="fas fa-bug"></i>
+                                <div class="text">Zararkunandalar monitoringini kuchaytiring. Hozirgi holat: normal</div>
+                            </div>
+                            <div class="recommendation-item">
+                                <i class="fas fa-sun"></i>
+                                <div class="text">Quyosh nuridan samarali foydalanish darajasi: 92%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4><i class="fas fa-calendar-alt"></i> Kelajak prognozi</h4>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                            <div style="padding: 10px; background: rgba(33, 150, 243, 0.1); border-radius: 8px;">
+                                <div style="font-size: 0.8rem; color: #666;">Hosil vaqti:</div>
+                                <div style="font-size: 1rem; font-weight: bold; color: #2196F3;">${getHarvestTime(fieldId)}</div>
+                            </div>
+                            <div style="padding: 10px; background: rgba(156, 39, 176, 0.1); border-radius: 8px;">
+                                <div style="font-size: 0.8rem; color: #666;">Kutilayotgan hosil:</div>
+                                <div style="font-size: 1rem; font-weight: bold; color: #9C27B0;">${getExpectedYield(fieldId)}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('analysisModalBody').innerHTML = analysisContent;
+            openModal('fieldAnalysisModal');
+        }
+        
+        // Dala monitoringini boshlash
+        function monitorField() {
+            if (!currentFieldId) return;
+            
+            const fieldCard = document.querySelector(`.field-card:nth-child(${currentFieldId})`);
+            const fieldName = fieldCard ? fieldCard.querySelector('h3').textContent : 'Dala';
+            
+            alert(`"${fieldName}" monitoringi boshlanmoqda...`);
+            closeModal('fieldDetailsModal');
+            
+            // Monitoringni simulyatsiya qilish
+            setTimeout(() => {
+                alert(`${fieldName} uchun real vaqt rejimida monitoring faollashtirildi!`);
+            }, 1000);
+        }
+        
+        // Hisobot yaratish
+        function generateReport() {
+            if (!currentFieldId) return;
+            
+            const fieldCard = document.querySelector(`.field-card:nth-child(${currentFieldId})`);
+            const fieldName = fieldCard ? fieldCard.querySelector('h3').textContent : 'Dala';
+            
+            alert(`"${fieldName}" uchun PDF hisobot yaratilmoqda...`);
+            
+            // Simulyatsiya
+            setTimeout(() => {
+                alert('Hisobot muvaffaqiyatli yaratildi va yuklab olindi!');
+                closeModal('fieldAnalysisModal');
+            }, 2000);
+        }
+        
+        // Tavsiya funksiyasi
+        function getFieldRecommendation(fieldId, status) {
+            const recommendations = {
+                good: [
+                    "Dala yaxshi holatda. Muntazam monitoringni davom ettiring.",
+                    "Ekinlar optimal o'sish sur'atida. Sug'orish rejimini saqlang.",
+                    "Tuproq parametrlari ideal. Keyingi o'g'itlashni rejalashtiring."
+                ],
+                warning: [
+                    "Diqqat talab etiladi. Sug'orish miqdorini tekshiring.",
+                    "Tuproq namligi past. Tez orada sug'orishni boshlang.",
+                    "Ekinlar biroz stress holatida. Qo'shimcha o'g'it talab qilishi mumkin."
+                ],
+                bad: [
+                    "Muhim muammo aniqlangan. Darhol choralar ko'ring.",
+                    "Tuproq pH darajasi optimal emas. Tuproqni tuzatish kerak.",
+                    "Zararkunandalar yoki kasallik belgilari aniqlangan. Davolashni boshlang."
+                ]
+            };
+            
+            const recList = recommendations[status] || recommendations.good;
+            return recList[fieldId % recList.length];
+        }
+        
+        // Hosil vaqtini aniqlash
+        function getHarvestTime(fieldId) {
+            const times = ["15-20 kun", "25-30 kun", "35-40 kun", "45-50 kun", "2-3 oy"];
+            return times[fieldId % times.length];
+        }
+        
+        // Kutilayotgan hosil
+        function getExpectedYield(fieldId) {
+            const yields = ["12-15 tonna", "8-10 tonna", "20-25 tonna", "15-18 tonna", "5-7 tonna", "10-12 tonna"];
+            return yields[fieldId % yields.length];
+        }
+        
+        // Xaritani yangilash
+        function refreshMap() {
+            alert('Xarita yangilanmoqda...');
+            
+            // Simulyatsiya
+            setTimeout(() => {
+                alert('Xarita yangilandi! Barcha ma\'lumotlar yangilandi.');
+            }, 1500);
+        }
+        
+        // GPS orqali import
+        function importFromGPS() {
+            if (navigator.geolocation) {
+                alert('GPS orqali dala qo\'shish...\nJoylashuv aniqlandi. Koordinatalar qabul qilindi.');
+                
+                // Koordinatalarni olish simulyatsiyasi
+                setTimeout(() => {
+                    const lat = (40.375 + Math.random() * 0.1).toFixed(6);
+                    const lng = (71.785 + Math.random() * 0.1).toFixed(6);
+                    alert(`Dala koordinatalari aniqlandi:\nKenglik: ${lat}\nUzunlik: ${lng}\n\nEndi dala nomini kiriting.`);
+                    openModal('addFieldModal');
+                }, 1000);
+            } else {
+                alert('GPS qo\'llab-quvvatlanmaydi. Boshqa usulni tanlang.');
+            }
+        }
+        
+        // Rasm orqali import
+        function importFromImage() {
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            fileInput.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    alert(`"${file.name}" rasmi yuklandi. AI tahlil qilmoqda...`);
+                    
+                    // Simulyatsiya
+                    setTimeout(() => {
+                        alert('Rasm tahlil qilindi! Dala chegaralari aniqlanmoqda...');
+                        setTimeout(() => {
+                                                        alert('Dala chegaralari muvaffaqiyatli aniqlan va maydon hisoblab chiqildi: 4.2 gektar\n\nEndi dala nomini kiriting.');
+                            openModal('addFieldModal');
+                        }, 2000);
+                    }, 3000);
+                }
+            };
+            fileInput.click();
+        }
+
+        // Dublikat qilish
+        function duplicateField() {
+            if (!currentFieldId) {
+                alert('Iltimos, avval dublikat qilmoqchi bo\'lgan dalani tanlang (Ko\'rish tugmasini bosing).');
+                return;
+            }
+
+            const fieldCard = document.querySelector(`.field-card:nth-child(${currentFieldId})`);
+            const fieldName = fieldCard ? fieldCard.querySelector('h3').textContent : 'Dala';
+
+            alert(`"${fieldName}" dalasi asosida yangi dala yaratilmoqda...`);
+            
+            // Yangi dala nomini so'rash
+            const newName = prompt('Yangi dala nomini kiriting:', `${fieldName} - nusxa`);
+            
+            if (newName) {
+                setTimeout(() => {
+                    alert(`"${newName}" nomli yangi dala muvaffaqiyatli yaratildi!`);
+                    // Yangi dala qo'shish
+                    addDuplicateField(currentFieldId, newName);
+                }, 1500);
+            }
+        }
+
+        // Dublikat dalani qo'shish
+        function addDuplicateField(originalId, newName) {
+            const originalCard = document.querySelector(`.field-card:nth-child(${originalId})`);
+            
+            if (!originalCard) return;
+
+            // Yangi dala kartasini yaratish
+            const newFieldId = document.querySelectorAll('.field-card').length + 1;
+            
+            // Original ma'lumotlarni olish
+            const originalHtml = originalCard.innerHTML;
+            const newHtml = originalHtml
+                .replace(/<h3>.*?<\/h3>/, `<h3>${newName}</h3>`)
+                .replace(/Paxta dalasi #[0-9]+/g, newName)
+                .replace(/Bug'doy dalasi #[0-9]+/g, newName)
+                .replace(/Sabzavot dalasi #[0-9]+/g, newName)
+                .replace(/Mevali bog' #[0-9]+/g, newName)
+                .replace(/Makka jo'xori #[0-9]+/g, newName);
+
+            // Yangi kartani yaratish
+            const newCard = document.createElement('div');
+            newCard.className = 'field-card';
+            newCard.innerHTML = newHtml;
+
+            // Ko'rish va Tahlil tugmalarini yangilash
+            const viewBtn = newCard.querySelector('.btn-secondary');
+            const analyzeBtn = newCard.querySelector('.btn:not(.btn-secondary)');
+            
+            if (viewBtn) {
+                viewBtn.setAttribute('onclick', `viewFieldDetails(${newFieldId})`);
+            }
+            
+            if (analyzeBtn) {
+                analyzeBtn.setAttribute('onclick', `analyzeField(${newFieldId})`);
+            }
+
+            // Kartani qo'shish
+            document.querySelector('.fields-grid').appendChild(newCard);
+            
+            // Xaritaga yangi marker qo'shish
+            addMapMarker(newFieldId, originalCard.querySelector('.field-status').className.includes('good') ? 'good' : 
+                        originalCard.querySelector('.field-status').className.includes('warning') ? 'warning' : 'bad',
+                        newName.split(' ')[0]);
+        }
+
+        // Xaritaga marker qo'shish
+        function addMapMarker(fieldId, status, cropType) {
+            const mapGrid = document.querySelector('.map-grid');
+            if (!mapGrid) return;
+
+            const emptyCells = Array.from(mapGrid.querySelectorAll('.map-cell:not(.field-marker)'));
+            
+            if (emptyCells.length > 0) {
+                const randomCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                
+                const cropIcons = {
+                    'Paxta': 'seedling',
+                    'Bug\'doy': 'wheat-alt',
+                    'Makka': 'corn',
+                    'Sabzavot': 'carrot',
+                    'Mevali': 'apple-alt',
+                    'Makka jo\'xori': 'corn',
+                    'Dala': 'leaf'
+                };
+                
+                const icon = cropIcons[cropType] || 'leaf';
+                
+                randomCell.className = 'map-cell field-marker ' + status;
+                randomCell.setAttribute('data-field', fieldId);
+                randomCell.setAttribute('title', `${cropType} dalasi #${fieldId}`);
+                randomCell.setAttribute('onclick', `viewFieldDetails(${fieldId})`);
+                randomCell.innerHTML = `
+                    <i class="fas fa-${icon}"></i>
+                    <span class="marker-label">${cropType.charAt(0)}${fieldId}</span>
+                `;
+            }
+        }
+
+        // Yangi dala qo'shish
+        function addNewField() {
+            const fieldName = document.getElementById('fieldName').value;
+            const fieldCrop = document.getElementById('fieldCrop').value;
+            const fieldArea = document.getElementById('fieldArea').value;
+            const fieldRegion = document.getElementById('fieldRegion').value;
+            const plantingDate = document.getElementById('plantingDate').value;
+            const cropVariety = document.getElementById('fieldCropVariety').value;
+            const fieldNotes = document.getElementById('fieldNotes').value;
+
+            // Validatsiya
+            if (!fieldName || !fieldCrop || !fieldArea || !fieldRegion || !plantingDate) {
+                alert('Iltimos, barcha majburiy maydonlarni to\'ldiring!');
+                return;
+            }
+
+            if (parseFloat(fieldArea) <= 0) {
+                alert('Maydon musbat son bo\'lishi kerak!');
+                return;
+            }
+
+            // Simulyatsiya: Dala qo'shish
+            alert(`"${fieldName}" dalasi muvaffaqiyatli qo'shildi!`);
+            closeModal('addFieldModal');
+
+            // Yangi dala kartasini yaratish
+            const newFieldId = document.querySelectorAll('.field-card').length + 1;
+            
+            // Ekin nomlari
+            const cropNames = {
+                cotton: 'Paxta',
+                wheat: 'Bug\'doy',
+                corn: 'Makka jo\'xori',
+                vegetable: 'Sabzavot',
+                fruit: 'Meva'
+            };
+            
+            // Viloyat nomlari
+            const regionNames = {
+                fargona: 'Farg\'ona viloyati',
+                andijon: 'Andijon viloyati',
+                namangan: 'Namangan viloyati',
+                toshkent: 'Toshkent viloyati'
+            };
+            
+            // Tasodifiy holat
+            const randomStatus = Math.random() > 0.7 ? 'warning' : (Math.random() > 0.3 ? 'good' : 'bad');
+            const statusText = randomStatus === 'good' ? 'Yaxshi' : randomStatus === 'warning' ? 'Diqqat' : 'Muammo';
+            const statusIcon = randomStatus === 'good' ? 'check-circle' : randomStatus === 'warning' ? 'exclamation-triangle' : 'times-circle';
+            
+            // Ekin ikonkasi
+            const cropIcons = {
+                cotton: 'seedling',
+                wheat: 'wheat-alt',
+                corn: 'corn',
+                vegetable: 'carrot',
+                fruit: 'apple-alt'
+            };
+            
+            // Yangi dala kartasi
+            const newFieldCard = document.createElement('div');
+            newFieldCard.className = 'field-card';
+            newFieldCard.innerHTML = `
+                <div class="field-header">
+                    <h3>${fieldName}</h3>
+                    <span class="field-status ${randomStatus}">
+                        <i class="fas fa-${statusIcon}"></i> ${statusText}
+                    </span>
+                </div>
+                <div class="field-info">
+                    <p><i class="fas fa-map-marker-alt"></i> ${regionNames[fieldRegion] || 'Farg\'ona viloyati'}, Yangi tuman</p>
+                    <p><i class="fas fa-ruler-combined"></i> Maydoni: ${fieldArea} gektar</p>
+                    <p><i class="fas fa-calendar-alt"></i> Ekilgan sana: ${formatDate(plantingDate)}</p>
+                    <p><i class="fas fa-${cropIcons[fieldCrop] || 'seedling'}"></i> Ekin turi: ${cropNames[fieldCrop] || 'Boshqa'} ${cropVariety ? `(Nav: ${cropVariety})` : ''}</p>
+                </div>
+                <div class="field-stats">
+                    <div class="stat">
+                        <div class="stat-value">${Math.floor(Math.random() * 30) + 60}%</div>
+                        <div class="stat-label">O'sish</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">${Math.floor(Math.random() * 10) + 20}°C</div>
+                        <div class="stat-label">Harorat</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">${Math.floor(Math.random() * 30) + 50}%</div>
+                        <div class="stat-label">Namlik</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">${(Math.random() * 2 + 6).toFixed(1)}</div>
+                        <div class="stat-label">PH</div>
+                    </div>
+                </div>
+                <div class="field-actions">
+                    <button class="btn btn-secondary" onclick="viewFieldDetails(${newFieldId})">
+                        <i class="fas fa-eye"></i> Ko'rish
+                    </button>
+                    <button class="btn" onclick="analyzeField(${newFieldId})">
+                        <i class="fas fa-chart-line"></i> Tahlil
+                    </button>
+                </div>
+            `;
+            
+            // Qo'shimcha izoh bo'lsa
+            if (fieldNotes) {
+                const fieldInfoDiv = newFieldCard.querySelector('.field-info');
+                fieldInfoDiv.innerHTML += `<p><i class="fas fa-sticky-note"></i> Izoh: ${fieldNotes.substring(0, 50)}${fieldNotes.length > 50 ? '...' : ''}</p>`;
+            }
+            
+            // Kartani qo'shish
+            document.querySelector('.fields-grid').appendChild(newFieldCard);
+            
+            // Xaritaga marker qo'shish
+            addMapMarker(newFieldId, randomStatus, cropNames[fieldCrop] || 'Dala');
+            
+            // Statistikalarni yangilash
+            updateStatistics();
+            
+            // Formani tozalash
+            document.getElementById('addFieldForm').reset();
+        }
+
+        // Tezkor dala qo'shish
+        function addQuickField() {
+            const fieldName = document.getElementById('quickFieldName').value;
+            const fieldCrop = document.getElementById('quickFieldCrop').value;
+            const fieldArea = document.getElementById('quickFieldArea').value;
+
+            // Validatsiya
+            if (!fieldName || !fieldCrop || !fieldArea) {
+                alert('Iltimos, barcha maydonlarni to\'ldiring!');
+                return;
+            }
+
+            if (parseFloat(fieldArea) <= 0) {
+                alert('Maydon musbat son bo\'lishi kerak!');
+                return;
+            }
+
+            // Simulyatsiya
+            alert(`"${fieldName}" dalasi tezkor rejimda qo'shildi!`);
+            closeModal('quickAddModal');
+
+            // Yangi dala qo'shish
+            document.getElementById('fieldName').value = fieldName;
+            document.getElementById('fieldCrop').value = fieldCrop;
+            document.getElementById('fieldArea').value = fieldArea;
+            
+            // Asosiy forma orqali qo'shish
+            addNewField();
+            
+            // Tezkor formani tozalash
+            document.getElementById('quickAddForm').reset();
+        }
+
+        // Sanani formatlash
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('uz-UZ', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
+
+        // Statistikalarni yangilash
+        function updateStatistics() {
+            const fieldCards = document.querySelectorAll('.field-card');
+            const totalFields = fieldCards.length;
+            const totalArea = Array.from(fieldCards).reduce((sum, card) => {
+                const areaText = card.querySelector('.field-info p:nth-child(2)').textContent;
+                const area = parseFloat(areaText.match(/\d+(\.\d+)?/)[0]) || 0;
+                return sum + area;
+            }, 0);
+            
+            // Statistikani yangilash
+            document.querySelector('.info-card:nth-child(1) .info-value').textContent = `${totalFields} ta`;
+            document.querySelector('.info-card:nth-child(1) .info-label').textContent = `${totalArea.toFixed(1)} gektar umumiy maydon`;
+            
+            // O'rtacha holatni hisoblash
+            let totalStatus = 0;
+            let count = 0;
+            
+            fieldCards.forEach(card => {
+                const statValue = card.querySelector('.stat:first-child .stat-value').textContent;
+                const percentage = parseInt(statValue) || 0;
+                totalStatus += percentage;
+                count++;
+            });
+            
+            const averageStatus = count > 0 ? Math.round(totalStatus / count) : 0;
+            document.querySelector('.info-card:nth-child(2) .info-value').textContent = `${averageStatus}%`;
+        }
+
+        // Dala ma'lumotlarini yangilash (simulyatsiya)
+        function updateFieldData() {
+            const statValues = document.querySelectorAll('.stat-value');
+            statValues.forEach((value, index) => {
+                if (index % 4 === 0) { // O'sish qiymatlari
+                    let current = parseInt(value.textContent);
+                    const change = Math.floor(Math.random() * 3) - 1; // -1, 0, yoki 1
+                    const newValue = Math.max(50, Math.min(95, current + change));
+                    value.textContent = newValue + '%';
+                    
+                    // Holatni yangilash
+                    if (index === 0) { // Faqat birinchi statistikani yangilash
+                        const card = value.closest('.field-card');
+                        if (card) {
+                            const statusElement = card.querySelector('.field-status');
+                            if (statusElement) {
+                                let newStatus = 'good';
+                                let newStatusText = 'Yaxshi';
+                                let newStatusIcon = 'check-circle';
+                                
+                                if (newValue < 60) {
+                                    newStatus = 'bad';
+                                    newStatusText = 'Muammo';
+                                    newStatusIcon = 'times-circle';
+                                } else if (newValue < 75) {
+                                    newStatus = 'warning';
+                                    newStatusText = 'Diqqat';
+                                    newStatusIcon = 'exclamation-triangle';
+                                }
+                                
+                                statusElement.className = `field-status ${newStatus}`;
+                                statusElement.innerHTML = `<i class="fas fa-${newStatusIcon}"></i> ${newStatusText}`;
+                                
+                                // Xarita markerni yangilash
+                                const fieldId = Array.from(document.querySelectorAll('.field-card')).indexOf(card) + 1;
+                                const marker = document.querySelector(`.field-marker[data-field="${fieldId}"]`);
+                                if (marker) {
+                                    marker.className = `map-cell field-marker ${newStatus}`;
+                                    const icon = marker.querySelector('i');
+                                    if (icon) {
+                                        icon.style.color = newStatus === 'good' ? '#4caf50' : newStatus === 'warning' ? '#ff9800' : '#f44336';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else if (index % 4 === 1) { // Harorat qiymatlari
+                    let current = parseInt(value.textContent);
+                    const change = Math.floor(Math.random() * 3) - 1;
+                    value.textContent = Math.max(18, Math.min(32, current + change)) + '°C';
+                } else if (index % 4 === 2) { // Namlik qiymatlari
+                    let current = parseInt(value.textContent);
+                    const change = Math.floor(Math.random() * 5) - 2;
+                    value.textContent = Math.max(30, Math.min(85, current + change)) + '%';
+                }
+            });
+            
+            // O'rtacha holatni yangilash
+            updateStatistics();
+        }
+
+        // Modalni ochish funksiyasi
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+                
+                // Animatsiya
+                setTimeout(() => {
+                    modal.style.opacity = '1';
+                }, 10);
+            }
+        }
+
+        // Modalni yopish funksiyasi
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.opacity = '0';
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }, 300);
+            }
+        }
+
+        // Tashqariga bosilganda modaldan chiqish
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                closeModal(event.target.id);
+            }
+        }
+
+        // Escape tugmasi bosilganda modaldan chiqish
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const modals = document.querySelectorAll('.modal');
+                modals.forEach(modal => {
+                    if (modal.style.display === 'flex') {
+                        closeModal(modal.id);
+                    }
+                });
+            }
+        });
+
+        // Dala kartalari hover effekti
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card, .field-card, .option-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+
+        // Sahifa yuklanganda statistikani yangilash
+        setTimeout(() => {
+            updateStatistics();
+        }, 100);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tavsiyalari | AgroVision</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* AI Tavsiyalari uchun qo'shimcha stillar */
+        .completed-recommendations .completed-card {
+            animation: slideInRight 0.5s ease;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                transform: translateX(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .completed-recommendations {
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .filter-options {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .filter-select {
+            padding: 8px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: white;
+            color: var(--text-color);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .filter-select:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .completed-card {
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .completed-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Status indikatori */
+        .ai-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            background-color: rgba(76, 175, 80, 0.1);
+            border-radius: 20px;
+            color: #4caf50;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #4caf50;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* Asosiy stillar */
+        .recommendations-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .recommendation-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #ddd;
+            transition: all 0.3s ease;
+        }
+        
+        .recommendation-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .recommendation-card.priority-high {
+            border-left-color: #f44336;
+        }
+        
+        .recommendation-card.priority-medium {
+            border-left-color: #ff9800;
+        }
+        
+        .recommendation-card.priority-low {
+            border-left-color: #4caf50;
+        }
+        
+        .recommendation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .recommendation-category {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .recommendation-category i {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+        
+        .recommendation-category span {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .priority-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .priority-badge.high {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+        }
+        
+        .priority-badge.medium {
+            background-color: rgba(255, 152, 0, 0.1);
+            color: #ff9800;
+        }
+        
+        .priority-badge.low {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+        }
+        
+        .recommendation-title h3 {
+            margin: 0 0 15px 0;
+            color: var(--text-color);
+            font-size: 1.3rem;
+        }
+        
+        .recommendation-content p {
+            color: var(--text-light);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .recommendation-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: var(--light-color);
+            border-radius: 10px;
+        }
+        
+        .detail {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .detail-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+        
+        .detail-value {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .recommendation-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .recommendation-actions .btn {
+            flex: 1;
+            padding: 10px 15px;
+            font-size: 0.9rem;
+        }
+        
+        .recommendation-actions .btn i {
+            margin-right: 5px;
+        }
+        
+        .completed-recommendations {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .completed-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #eee;
+        }
+        
+        .completed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .completed-header h4 {
+            margin: 0 0 5px 0;
+            color: var(--text-color);
+        }
+        
+        .completed-date {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        
+        .completed-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .completed-status.success {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+        }
+        
+        .completed-content p {
+            color: var(--text-light);
+            margin-bottom: 15px;
+        }
+        
+        .completed-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .metric {
+            background-color: var(--light-color);
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .metric-label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+        
+        .metric-value {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .ai-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .ai-stats .stat-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .ai-stats .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .ai-stats .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+        
+        .stat-trend {
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .stat-trend.up {
+            color: #4caf50;
+        }
+        
+        .stat-trend.down {
+            color: #f44336;
+        }
+        
+        /* Success message */
+        .success-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #4caf50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 9999;
+            animation: slideInRight 0.3s ease;
+        }
+        
+        .success-message.show {
+            display: flex;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .completed-recommendations {
+                grid-template-columns: 1fr;
+            }
+            
+            .ai-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .filter-options {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .filter-select {
+                width: 100%;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .ai-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .recommendation-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .recommendation-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-seedling"></i>
+                    <div>
+                        <h1>Agro<span>Vision</span></h1>
+                        <p class="tagline">Aqlli Fermer</p>
+                    </div>
+                </div>
+                
+                <div class="farm-info">
+                    <div class="farm-name">Abror Farm</div>
+                    <div class="farm-location">Farg'ona viloyati</div>
+                    <div class="farm-progress">
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 65%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>Ekin holati</span>
+                            <span class="progress-percent">65%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-menu">
+                <div class="nav-item" data-page="dashboard.html">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-page="dalalarim.html">
+                    <i class="fas fa-tractor"></i>
+                    <span>Mening dalalarim</span>
+                </div>
+                <div class="nav-item" data-page="sensorlar.html">
+                    <i class="fas fa-microchip"></i>
+                    <span>Sensorlar</span>
+                    <span class="badge">5</span>
+                </div>
+                <div class="nav-item" data-page="ai-ekin-doktori.html">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Ekin Doktori</span>
+                    <span class="badge">Yangi</span>
+                </div>
+                <div class="nav-item active" data-page="ai-tavsiyalari.html">
+                    <i class="fas fa-brain"></i>
+                    <span>AI Tavsiyalari</span>
+                </div>
+                <div class="nav-item" data-page="ob-havo.html">
+                    <i class="fas fa-cloud-sun"></i>
+                    <span>Ob-havo</span>
+                </div>
+                <div class="nav-item" data-page="tahlillar.html">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Tahlillar</span>
+                </div>
+                <div class="nav-item" data-page="bozor-narxlari.html">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>Bozor narxlari</span>
+                </div>
+                <div class="nav-item" data-page="sug-orish.html">
+                    <i class="fas fa-tint"></i>
+                    <span>Aqlli Sug'orish</span>
+                </div>
+                <div class="nav-item" data-page="ogit-hisobi.html">
+                    <i class="fas fa-flask"></i>
+                    <span>O'g'it hisobi</span>
+                </div>
+                <div class="nav-item" data-page="sozlamalar.html">
+                    <i class="fas fa-cog"></i>
+                    <span>Sozlamalar</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Chiqish</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Asosiy kontent -->
+        <div class="main-content">
+            <div class="header">
+                <h1>AI Tavsiyalari</h1>
+                <div class="header-actions">
+                    <div class="user-info">
+                        <div class="avatar"></div>
+                        <div>
+                            <div class="user-name">Foydalanuvchi</div>
+                            <div class="user-phone">+998901234567</div>
+                        </div>
+                    </div>
+                    <div class="ai-status">
+                        <span class="status-indicator active"></span>
+                        <span>AI faol</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Success xabari -->
+            <div class="success-message" id="successMessage">
+                <i class="fas fa-check-circle"></i>
+                <span id="successText">Amalga oshirildi!</span>
+            </div>
+            
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">Faol tavsiyalar</h2>
+                    <div class="filter-options">
+                        <select class="filter-select" id="priorityFilter">
+                            <option value="all">Barcha urgulilar</option>
+                            <option value="high">Yuqori</option>
+                            <option value="medium">O'rta</option>
+                            <option value="low">Past</option>
+                        </select>
+                        <select class="filter-select" id="categoryFilter">
+                            <option value="all">Barcha kategoriyalar</option>
+                            <option value="irrigation">Sug'orish</option>
+                            <option value="fertilizer">O'g'it</option>
+                            <option value="pest">Zararkunanda</option>
+                            <option value="disease">Kasallik</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="recommendations-list" id="recommendationsList">
+                    <!-- Tavsiyalar JavaScript orqali qo'shiladi -->
+                </div>
+            </div>
+            
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">Amalga oshirilgan tavsiyalar</h2>
+                    <button class="btn btn-secondary" id="historyBtn">
+                        <i class="fas fa-history"></i> Tarix
+                    </button>
+                </div>
+                
+                <div class="completed-recommendations" id="completedList">
+                    <!-- Amalga oshirilgan tavsiyalar JavaScript orqali qo'shiladi -->
+                </div>
+            </div>
+            
+            <div class="page-content">
+                <div class="page-header">
+                    <h2 class="page-title">AI Tavsiya statistikasi</h2>
+                </div>
+                
+                <div class="ai-stats">
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <div class="stat-value">89%</div>
+                            <div class="stat-label">Tavsiyalar aniqligi</div>
+                            <div class="stat-trend up">
+                                <i class="fas fa-arrow-up"></i> 5% oshdi
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <div class="stat-value">72</div>
+                            <div class="stat-label">Oylik tavsiyalar</div>
+                            <div class="stat-trend up">
+                                <i class="fas fa-arrow-up"></i> 12% oshdi
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <div class="stat-value">65%</div>
+                            <div class="stat-label">Amalga oshirish darajasi</div>
+                            <div class="stat-trend up">
+                                <i class="fas fa-arrow-up"></i> 8% oshdi
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <div class="stat-value">¥2.1M</div>
+                            <div class="stat-label">Yillik tejash</div>
+                            <div class="stat-trend up">
+                                <i class="fas fa-arrow-up"></i> 15% oshdi
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script>
+        // Tavsiyalar ma'lumotlari
+        const recommendations = [
+            {
+                id: 1,
+                title: "Paxta dalasida azot yetishmovchiligi",
+                category: "O'g'it",
+                priority: "high",
+                content: "Sensor ma'lumotlariga ko'ra, paxta dalangizda azot darajasi optimadan 35% past. Bu o'sishni sekinlashtirishi mumkin.",
+                details: [
+                    { label: "Ta'sir:", value: "Hosildorlik 15-20% kamayishi" },
+                    { label: "Muddat:", value: "3 kun ichida amalga oshirish kerak" }
+                ],
+                icon: "fas fa-flask"
+            },
+            {
+                id: 2,
+                title: "Sug'orish rejimini optimallashtirish",
+                category: "Sug'orish",
+                priority: "medium",
+                content: "Ob-havo prognozi va tuproq namligi ma'lumotlariga asoslanib, keyingi sug'orishni 2 soatga kechiktirish tavsiya etiladi.",
+                details: [
+                    { label: "Tejam:", value: "~500 m³ suv" },
+                    { label: "Optimal vaqt:", value: "Ertaga ertalab soat 6:00" }
+                ],
+                icon: "fas fa-tint"
+            },
+            {
+                id: 3,
+                title: "Paxta chivinining faollashishi",
+                category: "Zararkunanda",
+                priority: "low",
+                content: "Harorat oshishi bilan paxta chivini faollashishi kutilmoqda. Oldini olish choralarini ko'rish tavsiya etiladi.",
+                details: [
+                    { label: "Xavf darajasi:", value: "Past (hozircha)" },
+                    { label: "Ko'rish kerak:", value: "1 hafta ichida" }
+                ],
+                icon: "fas fa-bug"
+            },
+            {
+                id: 4,
+                title: "Vertitsillyoz kasalligi belgilari",
+                category: "Kasallik",
+                priority: "high",
+                content: "AI tahliliga ko'ra, paxta dalangizda vertitsillyoz kasalligining dastlabki belgilari aniqlangan. Darhol choralar ko'rish tavsiya etiladi.",
+                details: [
+                    { label: "AI ishonch:", value: "92%" },
+                    { label: "Ta'sir:", value: "30-60% hosil yo'qotish" }
+                ],
+                icon: "fas fa-leaf"
+            }
+        ];
+
+        // Amalga oshirilgan tavsiyalar (dastlab bo'sh)
+        const completedRecommendations = [
+            {
+                id: 101,
+                title: "Fosforli o'g'it qo'shilishi",
+                date: "Bugun, 10:30",
+                content: "AI tavsiyasi asosida bug'doy dalasiga fosforli o'g'it qo'shildi.",
+                metrics: [
+                    { label: "Miqdori:", value: "150 kg/hektar" },
+                    { label: "Xarajat:", value: "450,000 so'm" }
+                ]
+            },
+            {
+                id: 102,
+                title: "Sug'orish vaqtini o'zgartirish",
+                date: "Kecha, 16:45",
+                content: "Ob-havo prognoziga mos ravishda sug'orish kechaga qoldirildi.",
+                metrics: [
+                    { label: "Suv tejash:", value: "~300 m³" },
+                    { label: "Energiya tejash:", value: "15%" }
+                ]
+            }
+        ];
+
+        // Sahifa yuklanganda
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRecommendations();
+            loadCompletedRecommendations();
+            setupEventListeners();
+            
+            // Foydalanuvchi ma'lumotlarini yuklash
+            const userData = localStorage.getItem('agrovision_user');
+            if (userData) {
+                const user = JSON.parse(userData);
+                const avatar = document.querySelector('.avatar');
+                const userName = document.querySelector('.user-name');
+                const userPhone = document.querySelector('.user-phone');
+                
+                if (avatar && user.name) {
+                    avatar.textContent = user.name.charAt(0).toUpperCase();
+                }
+                if (userName && user.name) {
+                    userName.textContent = user.name;
+                }
+                if (userPhone && user.phone) {
+                    userPhone.textContent = user.phone;
+                }
+            }
+        });
+
+        // Tavsiyalarni yuklash
+        function loadRecommendations() {
+            const recommendationsList = document.getElementById('recommendationsList');
+            recommendationsList.innerHTML = '';
+            
+            recommendations.forEach(rec => {
+                const recElement = createRecommendationElement(rec);
+                recommendationsList.appendChild(recElement);
+            });
+            
+            // Tugma hodisalarini qo'shish
+            setupButtonEvents();
+        }
+
+        // Amalga oshirilgan tavsiyalarni yuklash
+        function loadCompletedRecommendations() {
+            const completedList = document.getElementById('completedList');
+            completedList.innerHTML = '';
+            
+            completedRecommendations.forEach(rec => {
+                const completedElement = createCompletedElement(rec);
+                completedList.appendChild(completedElement);
+            });
+        }
+
+        // Tavsiya elementini yaratish
+        function createRecommendationElement(rec) {
+            const div = document.createElement('div');
+            div.className = `recommendation-card priority-${rec.priority}`;
+            div.dataset.id = rec.id;
+            
+            // Priority badge rangini belgilash
+            let priorityText = '';
+            let priorityIcon = '';
+            switch(rec.priority) {
+                case 'high':
+                    priorityText = 'Yuqori';
+                    priorityIcon = 'fa-exclamation-circle';
+                    break;
+                case 'medium':
+                    priorityText = 'O\'rta';
+                    priorityIcon = 'fa-exclamation-triangle';
+                    break;
+                case 'low':
+                    priorityText = 'Past';
+                    priorityIcon = 'fa-info-circle';
+                    break;
+            }
+            
+            // Category icon belgilash
+            let actionButtons = '';
+            if (rec.category === "Sug'orish") {
+                actionButtons = `
+                    <button class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Yopish
+                    </button>
+                    <button class="btn" data-action="schedule">
+                        <i class="fas fa-calendar-alt"></i> Rejalashtirish
+                    </button>
+                `;
+            } else if (rec.category === "Zararkunanda") {
+                actionButtons = `
+                    <button class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Yopish
+                    </button>
+                    <button class="btn" data-action="monitor">
+                        <i class="fas fa-eye"></i> Monitoring
+                    </button>
+                `;
+            } else if (rec.category === "Kasallik") {
+                actionButtons = `
+                    <button class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Yopish
+                    </button>
+                    <button class="btn" data-action="treat">
+                        <i class="fas fa-pills"></i> Davolash
+                    </button>
+                `;
+            } else {
+                actionButtons = `
+                    <button class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Yopish
+                    </button>
+                    <button class="btn" data-action="complete">
+                        <i class="fas fa-check"></i> Amalga oshirildi
+                    </button>
+                `;
+            }
+            
+            div.innerHTML = `
+                <div class="recommendation-header">
+                    <div class="recommendation-category">
+                        <i class="${rec.icon}"></i>
+                        <span>${rec.category}</span>
+                    </div>
+                    <span class="priority-badge ${rec.priority}">
+                        <i class="fas ${priorityIcon}"></i> ${priorityText}
+                    </span>
+                </div>
+                <div class="recommendation-title">
+                    <h3>${rec.title}</h3>
+                </div>
+                <div class="recommendation-content">
+                    <p>${rec.content}</p>
+                    <div class="recommendation-details">
+                        ${rec.details.map(detail => `
+                            <div class="detail">
+                                <span class="detail-label">${detail.label}</span>
+                                <span class="detail-value">${detail.value}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="recommendation-actions">
+                    ${actionButtons}
+                </div>
+            `;
+            
+            return div;
+        }
+
+        // Amalga oshirilgan elementni yaratish
+        function createCompletedElement(rec) {
+            const div = document.createElement('div');
+            div.className = 'completed-card';
+            div.dataset.id = rec.id;
+            
+            div.innerHTML = `
+                <div class="completed-header">
+                    <div>
+                        <h4>${rec.title}</h4>
+                        <span class="completed-date">${rec.date}</span>
+                    </div>
+                    <span class="completed-status success">
+                        <i class="fas fa-check-circle"></i> Muvaffaqiyatli
+                    </span>
+                </div>
+                <div class="completed-content">
+                    <p>${rec.content}</p>
+                    <div class="completed-metrics">
+                        ${rec.metrics.map(metric => `
+                            <div class="metric">
+                                <span class="metric-label">${metric.label}</span>
+                                <span class="metric-value">${metric.value}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            return div;
+        }
+
+        // Event listener'larni o'rnatish
+        function setupEventListeners() {
+            // Filter listener'lari
+            document.getElementById('priorityFilter')?.addEventListener('change', filterRecommendations);
+            document.getElementById('categoryFilter')?.addEventListener('change', filterRecommendations);
+            
+            // History tugmasi
+            document.getElementById('historyBtn')?.addEventListener('click', function() {
+                showSuccessMessage('Tavsiyalar tarixi ochildi!');
+            });
+        }
+
+        // Tugma hodisalarini o'rnatish
+        function setupButtonEvents() {
+            // Yopish tugmasi
+            document.querySelectorAll('.recommendation-actions .btn-secondary').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const card = this.closest('.recommendation-card');
+                    const title = card.querySelector('h3').textContent;
+                    
+                    // Animatsiya
+                    card.style.opacity = '0.5';
+                    card.style.transform = 'translateX(-20px)';
+                    
+                    setTimeout(() => {
+                        card.remove();
+                        showSuccessMessage(`"${title}" tavsiyasi yopildi`);
+                    }, 300);
+                });
+            });
+            
+            // Amalga oshirildi tugmasi
+            document.querySelectorAll('.recommendation-actions .btn[data-action="complete"]').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const card = this.closest('.recommendation-card');
+                    moveToCompleted(card);
+                });
+            });
+            
+            // Rejalashtirish tugmasi
+            document.querySelectorAll('.recommendation-actions .btn[data-action="schedule"]').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const card = this.closest('.recommendation-card');
+                    const title = card.querySelector('h3').textContent;
+                    
+                    const timeInput = prompt('Rejalashtirish vaqtini kiriting (Masalan: ertaga ertalab soat 6:00):', 'Ertaga ertalab soat 6:00');
+                    if (timeInput) {
+                        showSuccessMessage(`"${title}" tavsiyasi ${timeInput}ga rejalashtirildi`);
+                        moveToCompleted(card);
+                    }
+                });
+            });
+            
+            // Monitoring tugmasi
+            document.querySelectorAll('.recommendation-actions .btn[data-action="monitor"]').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const card = this.closest('.recommendation-card');
+                    const title = card.querySelector('h3').textContent;
+                    
+                    showSuccessMessage(`"${title}" tavsiyasi uchun monitoring boshlanmoqda...`);
+                    moveToCompleted(card);
+                });
+            });
+            
+            // Davolash tugmasi
+            document.querySelectorAll('.recommendation-actions .btn[data-action="treat"]').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const card = this.closest('.recommendation-card');
+                    const title = card.querySelector('h3').textContent;
+                    
+                    showSuccessMessage(`"${title}" kasalligi uchun davolash boshlanmoqda...`);
+                    moveToCompleted(card);
+                });
+            });
+        }
+
+        // Amalga oshirilganlarga o'tkazish
+        function moveToCompleted(card) {
+            const title = card.querySelector('h3').textContent;
+            const category = card.querySelector('.recommendation-category span').textContent;
+            const time = new Date().toLocaleTimeString('uz-UZ', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            const date = new Date().toLocaleDateString('uz-UZ');
+            
+            // Yangi amalga oshirilgan element yaratish
+            const newCompleted = {
+                id: Date.now(),
+                title: title,
+                date: `Bugun, ${time}`,
+                content: `${category} bo'yicha AI tavsiyasi amalga oshirildi.`,
+                metrics: [
+                    { label: "Status:", value: "Muvaffaqiyatli" },
+                    { label: "Vaqt:", value: time }
+                ]
+            };
+            
+            // Amalga oshirilganlar ro'yxatiga qo'shish
+            completedRecommendations.unshift(newCompleted);
+            
+            // UI'dan o'chirish
+            card.style.opacity = '0.5';
+            card.style.transform = 'translateX(-20px)';
+            
+            setTimeout(() => {
+                card.remove();
+                loadCompletedRecommendations();
+                showSuccessMessage(`"${title}" amalga oshirildi`);
+            }, 300);
+        }
+
+        // Tavsiyalarni filtrlash
+        function filterRecommendations() {
+            const priorityFilter = document.getElementById('priorityFilter').value;
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            
+            const cards = document.querySelectorAll('.recommendation-card');
+            
+            cards.forEach(card => {
+                let show = true;
+                
+                // Priority filter
+                if (priorityFilter !== 'all') {
+                    const priority = card.classList.contains(`priority-${priorityFilter}`);
+                    if (!priority) show = false;
+                }
+                
+                // Category filter
+                if (categoryFilter !== 'all') {
+                    const categoryText = card.querySelector('.recommendation-category span').textContent.toLowerCase();
+                    const filterText = categoryFilter === 'irrigation' ? "sug'orish" : categoryFilter;
+                    if (!categoryText.includes(filterText)) show = false;
+                }
+                
+                // Ko'rsatish/yashirish
+                card.style.display = show ? 'block' : 'none';
+            });
+        }
+
+        // Muvaffaqiyat xabarini ko'rsatish
+        function showSuccessMessage(text) {
+            const message = document.getElementById('successMessage');
+            const messageText = document.getElementById('successText');
+            
+            messageText.textContent = text;
+            message.classList.add('show');
+            
+            setTimeout(() => {
+                message.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
